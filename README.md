@@ -56,4 +56,120 @@ Sistem WebERP untuk manajemen operasional supermarket (**PT Glory Tense**), diba
 php artisan test
 ```
 
+## Struktur Root Project
+
+```text
+Erp-Glory-Mart/
+├── app/
+│   ├── Http/
+│   │   ├── Controllers/Api/     # 16 API controllers (Auth, Master, SCM, Inventory, Sales, CRM, Reports)
+│   │   ├── Middleware/          # CheckPermission, SecurityHeaders
+│   │   └── Requests/            # 10 FormRequest validasi input
+│   ├── Models/                  # 22 Eloquent models
+│   └── Services/                # InventoryService, PurchasingService, SalesService, ReportExportService
+├── database/
+│   ├── migrations/              # 24 tabel inti ERP + Laravel/Sanctum tables
+│   └── seeders/                 # DatabaseSeeder, RolePermissionSeeder, DemoDataSeeder
+├── docs/
+│   └── ROADMAP.md               # Roadmap & spesifikasi fase 1–8
+├── public/js/erp-app.js         # SPA client logic (fetch API, RBAC UI, export CSV, cetak invoice)
+├── resources/views/
+│   ├── erp.blade.php            # Shell utama WebERP
+│   ├── erp/partials/styles.blade.php
+│   └── invoices/print.blade.php # Tampilan cetak struk/invoice
+├── routes/api.php               # Endpoint REST API (Sanctum + middleware permission)
+├── scripts/                     # backup-db.sh & restore-db.sh
+├── tests/Feature/               # 8 file feature test (18 tests, 125 assertions)
+└── compose.yaml                 # Docker Compose (app, mariadb, phpmyadmin)
+```
+
+## Diagram UML (Arsitektur & RBAC)
+
+```mermaid
+classDiagram
+    direction LR
+
+    class CheckPermission {
+        <<Middleware>>
+        +handle(request, next, permission)
+    }
+
+    class AuthController {
+        +login(LoginRequest)
+        +me(Request)
+        +logout(Request)
+    }
+    class ProductController {
+        +index(Request)
+        +store(StoreProductRequest)
+        +update(UpdateProductRequest, Product)
+    }
+    class ProductPriceController {
+        +store(StoreProductPriceRequest)
+        +approve(ProductPrice)
+    }
+    class PurchaseOrderController {
+        +store(StorePurchaseOrderRequest)
+        +approve(PurchaseOrder)
+        +receive(ReceiveGoodsRequest)
+    }
+    class InventoryController {
+        +stocks(Request)
+        +adjust(AdjustStockRequest, InventoryService)
+    }
+    class SalesController {
+        +store(StoreSalesOrderRequest)
+    }
+    class InvoiceController {
+        +pay(StorePaymentRequest, Invoice)
+        +print(Invoice, ReportExportService)
+    }
+    class ReportController {
+        +dashboard(Request)
+        +export(Request, string, ReportExportService)
+    }
+
+    class PurchasingService {
+        -InventoryService inventoryService
+        +createPurchaseOrder(user, data) PurchaseOrder
+        +approvePurchaseOrder(user, po) PurchaseOrder
+        +receiveGoods(user, data) GoodsReceipt
+    }
+    class SalesService {
+        -InventoryService inventoryService
+        +createSale(user, data) SalesOrder
+        +recordPayment(user, invoice, data) Payment
+    }
+    class InventoryService {
+        +adjustStock(locationId, productId, qtyDelta, type, ref, notes) Stock
+    }
+    class ReportExportService {
+        +streamCsv(filename, headers, rows) StreamedResponse
+        +renderInvoicePrint(invoice) View
+    }
+
+    CheckPermission ..> User : checks role permissions
+    User "*" --> "1" Role
+    Role "*" --> "*" Permission
+
+    PurchaseOrderController --> PurchasingService
+    SalesController --> SalesService
+    InvoiceController --> SalesService
+    InvoiceController --> ReportExportService
+    InventoryController --> InventoryService
+    ReportController --> ReportExportService
+
+    PurchasingService --> InventoryService
+    SalesService --> InventoryService
+```
+
+```mermaid
+flowchart LR
+    A["admin_sistem"] --> M1["Users, Roles & Activity Logs"]
+    B["pemilik_manajer"] --> M2["Master Data, Approve PO & Harga, Dashboard & 6 Laporan + CSV"]
+    C["petugas_pembelian"] --> M3["Master Produk/Supplier, Ajukan Harga, Buat PO"]
+    D["petugas_gudang"] --> M4["Terima Barang (GRN), Saldo Stok, Opname/Retur"]
+    E["kasir"] --> M5["POS Penjualan, Invoice, Split Payment, Cetak Struk, CRM/Review"]
+```
+
 Lihat detail rencana dan cakupan modul pada [docs/ROADMAP.md](docs/ROADMAP.md).
