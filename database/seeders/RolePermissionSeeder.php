@@ -1,0 +1,113 @@
+<?php
+
+namespace Database\Seeders;
+
+use App\Models\Location;
+use App\Models\Permission;
+use App\Models\Role;
+use App\Models\User;
+use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Hash;
+
+class RolePermissionSeeder extends Seeder
+{
+    public function run(): void
+    {
+        $permissions = [
+            // Users & Roles
+            ['module' => 'users', 'action' => 'view', 'name' => 'users.view'],
+            ['module' => 'users', 'action' => 'create', 'name' => 'users.create'],
+            ['module' => 'users', 'action' => 'update', 'name' => 'users.update'],
+            ['module' => 'users', 'action' => 'delete', 'name' => 'users.delete'],
+            ['module' => 'roles', 'action' => 'view', 'name' => 'roles.view'],
+            ['module' => 'roles', 'action' => 'manage', 'name' => 'roles.manage'],
+
+            // Master Data
+            ['module' => 'master', 'action' => 'view', 'name' => 'master.view'],
+            ['module' => 'master', 'action' => 'manage', 'name' => 'master.manage'],
+
+            // Purchasing (SCM)
+            ['module' => 'purchasing', 'action' => 'view', 'name' => 'purchasing.view'],
+            ['module' => 'purchasing', 'action' => 'create', 'name' => 'purchasing.create'],
+            ['module' => 'purchasing', 'action' => 'approve', 'name' => 'purchasing.approve'],
+
+            // Inventory
+            ['module' => 'inventory', 'action' => 'view', 'name' => 'inventory.view'],
+            ['module' => 'inventory', 'action' => 'receive', 'name' => 'inventory.receive'],
+            ['module' => 'inventory', 'action' => 'adjust', 'name' => 'inventory.adjust'],
+
+            // Sales & Invoices
+            ['module' => 'sales', 'action' => 'view', 'name' => 'sales.view'],
+            ['module' => 'sales', 'action' => 'create', 'name' => 'sales.create'],
+            ['module' => 'invoices', 'action' => 'view', 'name' => 'invoices.view'],
+            ['module' => 'invoices', 'action' => 'create', 'name' => 'invoices.create'],
+
+            // CRM & Reviews
+            ['module' => 'crm', 'action' => 'view', 'name' => 'crm.view'],
+            ['module' => 'crm', 'action' => 'manage', 'name' => 'crm.manage'],
+
+            // Dashboard & Reports
+            ['module' => 'reports', 'action' => 'view', 'name' => 'reports.view'],
+        ];
+
+        $permissionMap = [];
+        foreach ($permissions as $perm) {
+            $model = Permission::firstOrCreate(
+                ['name' => $perm['name']],
+                ['module' => $perm['module'], 'action' => $perm['action']]
+            );
+            $permissionMap[$perm['name']] = $model->id;
+        }
+
+        $roles = [
+            'admin_sistem' => [
+                'description' => 'Mengelola akun pengguna, data master, pengaturan sistem, serta memantau data.',
+                'permissions' => array_keys($permissionMap),
+            ],
+            'kasir' => [
+                'description' => 'Mengakses fungsi penjualan, mencatat transaksi dan pembayaran, serta menghasilkan invoice.',
+                'permissions' => ['master.view', 'sales.view', 'sales.create', 'invoices.view', 'invoices.create', 'crm.view', 'crm.manage'],
+            ],
+            'pemilik_manajer' => [
+                'description' => 'Melihat dashboard dan laporan penjualan, pembelian, serta persediaan.',
+                'permissions' => ['master.view', 'purchasing.view', 'inventory.view', 'sales.view', 'invoices.view', 'crm.view', 'reports.view'],
+            ],
+            'petugas_gudang' => [
+                'description' => 'Mencatat penerimaan dan pengeluaran barang, memantau stok, serta pembaruan persediaan.',
+                'permissions' => ['master.view', 'purchasing.view', 'inventory.view', 'inventory.receive', 'inventory.adjust'],
+            ],
+            'petugas_pembelian' => [
+                'description' => 'Mengelola informasi pemasok, mencatat pembelian, dan memantau status penerimaan barang.',
+                'permissions' => ['master.view', 'purchasing.view', 'purchasing.create', 'inventory.view'],
+            ],
+        ];
+
+        foreach ($roles as $roleName => $data) {
+            $role = Role::firstOrCreate(
+                ['name' => $roleName],
+                ['description' => $data['description']]
+            );
+
+            $permIds = array_map(fn ($p) => $permissionMap[$p], $data['permissions']);
+            $role->permissions()->sync($permIds);
+        }
+
+        $location = Location::firstOrCreate(
+            ['code' => 'LOC-001'],
+            ['name' => 'Gudang Utama / Pusat', 'address' => 'GloryMart Pusat']
+        );
+
+        $adminRole = Role::where('name', 'admin_sistem')->first();
+
+        User::firstOrCreate(
+            ['email' => 'admin@glorymart.test'],
+            [
+                'name' => 'Admin Sistem',
+                'password' => Hash::make('password'),
+                'role_id' => $adminRole->id,
+                'location_id' => $location->id,
+                'is_blocked' => false,
+            ]
+        );
+    }
+}
