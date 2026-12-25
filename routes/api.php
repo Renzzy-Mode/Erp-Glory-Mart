@@ -4,6 +4,7 @@ use App\Http\Controllers\Api\ActivityLogController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\CategoryController;
 use App\Http\Controllers\Api\CustomerController;
+use App\Http\Controllers\Api\InventoryController;
 use App\Http\Controllers\Api\LocationController;
 use App\Http\Controllers\Api\ProductController;
 use App\Http\Controllers\Api\ProductPriceController;
@@ -71,4 +72,10 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/purchase-orders/{purchaseOrder}', [PurchaseOrderController::class, 'show'])->middleware('permission:purchasing.view');
     Route::post('/purchase-orders/{purchaseOrder}/approve', [PurchaseOrderController::class, 'approve'])->middleware('permission:purchasing.approve');
     Route::post('/goods-receipts', [PurchaseOrderController::class, 'receive'])->middleware('permission:inventory.receive');
+
+    // Inventory & Stock Control
+    Route::get('/stocks', [InventoryController::class, 'stocks'])->middleware('permission:inventory.view');
+    Route::put('/stocks/{stock}/min-stock', [InventoryController::class, 'updateMinStock'])->middleware('permission:inventory.adjust');
+    Route::get('/stock-movements', [InventoryController::class, 'movements'])->middleware('permission:inventory.view');
+    Route::post('/stocks/adjust', [InventoryController::class, 'adjust'])->middleware('permission:inventory.adjust');
 });
