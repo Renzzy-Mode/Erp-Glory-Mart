@@ -25,7 +25,7 @@ class SalesController extends Controller
     public function store(Request $request): JsonResponse
     {
         $validated = $request->validate([
-            'customer_id' => ['required', 'integer', 'exists:customers,id'],
+            'customer_id' => ['nullable', 'integer', 'exists:customers,id'],
             'customer_branch_id' => ['nullable', 'integer', 'exists:customer_branches,id'],
             'location_id' => ['required', 'integer', 'exists:locations,id'],
             'tax_amount' => ['sometimes', 'numeric', 'min:0'],

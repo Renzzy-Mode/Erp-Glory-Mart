@@ -20,7 +20,12 @@ class SalesService
     public function createSale(User $user, array $data): SalesOrder
     {
         return DB::transaction(function () use ($user, $data) {
-            $customer = Customer::findOrFail($data['customer_id']);
+            $customer = ! empty($data['customer_id'])
+                ? Customer::findOrFail($data['customer_id'])
+                : Customer::firstOrCreate(
+                    ['name' => 'Pelanggan Umum', 'customer_type' => 'umum'],
+                    ['registered_at' => now()->toDateString()]
+                );
             $today = now()->toDateString();
             $orderNumber = 'SO-'.now()->format('Ymd').'-'.strtoupper(Str::random(5));
 

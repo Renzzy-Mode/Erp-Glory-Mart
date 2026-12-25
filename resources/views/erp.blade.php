@@ -267,7 +267,10 @@
 
             const catOpts = cats.categories.map((c) => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('');
             const prodOpts = prods.data.map((p) => `<option value="${esc(p.id)}">${esc(p.sku)} — ${esc(p.name)}</option>`).join('');
-            const custOpts = custs.customers.data.map((c) => `<option value="${esc(c.id)}">${esc(c.name)} (${esc(c.customer_type)})</option>`).join('');
+            const sortedCusts = [...custs.customers.data].sort((a, b) =>
+                a.name === 'Pelanggan Umum' ? -1 : (b.name === 'Pelanggan Umum' ? 1 : 0)
+            );
+            const custOpts = sortedCusts.map((c) => `<option value="${esc(c.id)}">${esc(c.name)} (${esc(c.customer_type)})</option>`).join('') || '<option value="">Pelanggan Umum (Otomatis)</option>';
 
             el.innerHTML = `
                 <div class="grid-2">
@@ -673,7 +676,10 @@
                 api('/locations'),
                 api('/products'),
             ]);
-            const custOpts = custs.customers.data.map((c) => `<option value="${esc(c.id)}">${esc(c.name)} (${esc(c.customer_type)})</option>`).join('');
+            const sortedCusts = [...custs.customers.data].sort((a, b) =>
+                a.name === 'Pelanggan Umum' ? -1 : (b.name === 'Pelanggan Umum' ? 1 : 0)
+            );
+            const custOpts = sortedCusts.map((c) => `<option value="${esc(c.id)}">${esc(c.name)} (${esc(c.customer_type)})</option>`).join('') || '<option value="">Pelanggan Umum (Otomatis)</option>';
             const locOpts = locs.locations.map((l) => `<option value="${esc(l.id)}">${esc(l.name)}</option>`).join('');
             const prodOpts = prods.data.map((p) => `<option value="${esc(p.id)}">${esc(p.sku)} — ${esc(p.name)}</option>`).join('');
 
@@ -683,7 +689,7 @@
                     <h3>Transaksi Kasir Baru</h3>
                     <form id="form-sale">
                         <div class="form-row">
-                            <div><label>Pelanggan</label><select name="customer_id" required>${custOpts}</select></div>
+                            <div><label>Pelanggan (Default: Umum)</label><select name="customer_id">${custOpts}</select></div>
                             <div><label>Lokasi</label><select name="location_id" required>${locOpts}</select></div>
                             <div><label>Produk</label><select name="product_id" required>${prodOpts}</select></div>
                             <div><label>Qty</label><input name="qty" type="number" min="1" value="1" required></div>
@@ -692,6 +698,19 @@
                         </div>
                         <button class="btn btn-primary btn-sm" type="submit">Simpan Transaksi & Terbitkan Invoice</button>
                     </form>
+                    ${can('crm.manage') ? `
+                    <details style="margin-top:12px;">
+                        <summary style="cursor:pointer;font-size:13px;font-weight:600;color:var(--navy);">+ Daftarkan Pelanggan / Member Baru (Opsional)</summary>
+                        <form id="form-quick-cust" style="margin-top:10px;">
+                            <div class="form-row">
+                                <div><label>Nama</label><input name="name" required></div>
+                                <div><label>Tipe</label><select name="customer_type"><option value="member">member</option><option value="grosir">grosir</option><option value="umum">umum</option></select></div>
+                                <div><label>No. WhatsApp</label><input name="phone_wa" placeholder="0812..." required></div>
+                                <div><label>Alamat</label><input name="address" placeholder="Opsional"></div>
+                            </div>
+                            <button class="btn btn-outline btn-sm" type="submit">Simpan Pelanggan</button>
+                        </form>
+                    </details>` : ''}
                 </div>` : ''}
 
                 <div class="card">
@@ -734,7 +753,7 @@
                     await api('/sales-orders', {
                         method: 'POST',
                         body: JSON.stringify({
-                            customer_id: Number(fd.get('customer_id')),
+                            customer_id: fd.get('customer_id') ? Number(fd.get('customer_id')) : null,
                             location_id: Number(fd.get('location_id')),
                             tax_amount: Number(fd.get('tax_amount') || 0),
                             items: [{
@@ -745,6 +764,31 @@
                         }),
                     });
                     toast('Transaksi berhasil disimpan & invoice diterbitkan.');
+                    renderView();
+                } catch (err) { toast(err.message, false); }
+            };
+
+            const formQuickCust = document.getElementById('form-quick-cust');
+            if (formQuickCust) formQuickCust.onsubmit = async (e) => {
+                e.preventDefault();
+                const fd = new FormData(formQuickCust);
+                try {
+                    const res = await api('/customers', {
+                        method: 'POST',
+                        body: JSON.stringify({
+                            name: fd.get('name'),
+                            customer_type: fd.get('customer_type'),
+                            registered_at: today(),
+                        }),
+                    });
+                    await api(`/customers/${res.customer.id}/branches`, {
+                        method: 'POST',
+                        body: JSON.stringify({
+                            phone_wa: fd.get('phone_wa'),
+                            address: fd.get('address') || '-',
+                        }),
+                    });
+                    toast('Pelanggan baru berhasil didaftarkan.');
                     renderView();
                 } catch (err) { toast(err.message, false); }
             };

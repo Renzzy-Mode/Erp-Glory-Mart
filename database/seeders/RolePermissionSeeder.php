@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Models\Customer;
 use App\Models\Location;
 use App\Models\Permission;
 use App\Models\Role;
@@ -95,6 +96,11 @@ class RolePermissionSeeder extends Seeder
         $location = Location::firstOrCreate(
             ['code' => 'LOC-001'],
             ['name' => 'Gudang Utama / Pusat', 'address' => 'GloryMart Pusat']
+        );
+
+        Customer::firstOrCreate(
+            ['name' => 'Pelanggan Umum', 'customer_type' => 'umum'],
+            ['registered_at' => now()->toDateString()]
         );
 
         $defaultUsers = [

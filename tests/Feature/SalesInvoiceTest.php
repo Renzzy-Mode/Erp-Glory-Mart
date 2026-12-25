@@ -126,5 +126,25 @@ class SalesInvoiceTest extends TestCase
             ->assertJsonPath('payment.invoice.payment_status', 'paid');
 
         $this->assertEquals(1, StockMovement::where('type', 'out')->count());
+
+        // Walk-in sale without customer_id auto-uses Pelanggan Umum
+        ProductPrice::create([
+            'product_id' => $product->id,
+            'customer_type' => 'umum',
+            'selling_price' => 75000,
+            'valid_from' => now()->toDateString(),
+            'is_active' => true,
+            'updated_by' => $admin->id,
+            'approved_by' => $admin->id,
+        ]);
+
+        $this->actingAs($kasir, 'sanctum')
+            ->postJson('/api/sales-orders', [
+                'location_id' => $location->id,
+                'items' => [['product_id' => $product->id, 'qty' => 1]],
+            ])
+            ->assertCreated()
+            ->assertJsonPath('sales_order.customer.name', 'Pelanggan Umum')
+            ->assertJsonPath('sales_order.items.0.unit_price', '75000.00');
     }
 }
