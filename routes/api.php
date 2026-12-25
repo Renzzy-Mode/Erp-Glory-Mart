@@ -2,7 +2,13 @@
 
 use App\Http\Controllers\Api\ActivityLogController;
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\CategoryController;
+use App\Http\Controllers\Api\CustomerController;
+use App\Http\Controllers\Api\LocationController;
+use App\Http\Controllers\Api\ProductController;
+use App\Http\Controllers\Api\ProductPriceController;
 use App\Http\Controllers\Api\RoleController;
+use App\Http\Controllers\Api\SupplierController;
 use App\Http\Controllers\Api\UserController;
 use Illuminate\Support\Facades\Route;
 
@@ -24,4 +30,37 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::put('/users/{user}', [UserController::class, 'update'])->middleware('permission:users.update');
 
     Route::get('/activity-logs', [ActivityLogController::class, 'index'])->middleware('permission:users.view');
+
+    // Master Data
+    Route::get('/locations', [LocationController::class, 'index'])->middleware('permission:master.view');
+    Route::post('/locations', [LocationController::class, 'store'])->middleware('permission:master.manage');
+    Route::put('/locations/{location}', [LocationController::class, 'update'])->middleware('permission:master.manage');
+
+    Route::get('/categories', [CategoryController::class, 'index'])->middleware('permission:master.view');
+    Route::post('/categories', [CategoryController::class, 'store'])->middleware('permission:master.manage');
+    Route::put('/categories/{category}', [CategoryController::class, 'update'])->middleware('permission:master.manage');
+    Route::delete('/categories/{category}', [CategoryController::class, 'destroy'])->middleware('permission:master.manage');
+
+    Route::get('/products', [ProductController::class, 'index'])->middleware('permission:master.view');
+    Route::post('/products', [ProductController::class, 'store'])->middleware('permission:master.manage');
+    Route::get('/products/{product}', [ProductController::class, 'show'])->middleware('permission:master.view');
+    Route::put('/products/{product}', [ProductController::class, 'update'])->middleware('permission:master.manage');
+    Route::delete('/products/{product}', [ProductController::class, 'destroy'])->middleware('permission:master.manage');
+
+    Route::get('/suppliers', [SupplierController::class, 'index'])->middleware('permission:master.view');
+    Route::post('/suppliers', [SupplierController::class, 'store'])->middleware('permission:master.manage');
+    Route::get('/suppliers/{supplier}', [SupplierController::class, 'show'])->middleware('permission:master.view');
+    Route::put('/suppliers/{supplier}', [SupplierController::class, 'update'])->middleware('permission:master.manage');
+    Route::post('/suppliers/{supplier}/prices', [SupplierController::class, 'storePrice'])->middleware('permission:master.manage');
+
+    Route::get('/customers', [CustomerController::class, 'index'])->middleware('permission:crm.view');
+    Route::post('/customers', [CustomerController::class, 'store'])->middleware('permission:crm.manage');
+    Route::get('/customers/{customer}', [CustomerController::class, 'show'])->middleware('permission:crm.view');
+    Route::put('/customers/{customer}', [CustomerController::class, 'update'])->middleware('permission:crm.manage');
+    Route::post('/customers/{customer}/branches', [CustomerController::class, 'storeBranch'])->middleware('permission:crm.manage');
+    Route::post('/customers/{customer}/contacts', [CustomerController::class, 'storeContact'])->middleware('permission:crm.manage');
+
+    Route::get('/product-prices', [ProductPriceController::class, 'index'])->middleware('permission:master.view');
+    Route::post('/product-prices', [ProductPriceController::class, 'store'])->middleware('permission:master.manage');
+    Route::post('/product-prices/{productPrice}/approve', [ProductPriceController::class, 'approve'])->middleware('permission:reports.view');
 });
