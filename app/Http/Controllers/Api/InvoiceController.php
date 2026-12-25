@@ -3,8 +3,11 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\StorePaymentRequest;
 use App\Models\Invoice;
+use App\Services\ReportExportService;
 use App\Services\SalesService;
+use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -29,14 +32,14 @@ class InvoiceController extends Controller
         ]);
     }
 
-    public function pay(Request $request, Invoice $invoice): JsonResponse
+    public function print(Invoice $invoice, ReportExportService $exportService): View
     {
-        $validated = $request->validate([
-            'payment_method' => ['required', 'in:cash,transfer,qris,debit'],
-            'amount_paid' => ['required', 'numeric', 'min:0.01'],
-        ]);
+        return $exportService->renderInvoicePrint($invoice);
+    }
 
-        $payment = $this->salesService->recordPayment($request->user(), $invoice, $validated);
+    public function pay(StorePaymentRequest $request, Invoice $invoice): JsonResponse
+    {
+        $payment = $this->salesService->recordPayment($request->user(), $invoice, $request->validated());
 
         return response()->json([
             'message' => 'Pembayaran berhasil dicatat.',

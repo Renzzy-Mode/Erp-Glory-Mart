@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\AdjustStockRequest;
 use App\Models\ActivityLog;
 use App\Models\Stock;
 use App\Models\StockMovement;
@@ -65,16 +66,9 @@ class InventoryController extends Controller
         return response()->json($movements);
     }
 
-    public function adjust(Request $request, InventoryService $inventoryService): JsonResponse
+    public function adjust(AdjustStockRequest $request, InventoryService $inventoryService): JsonResponse
     {
-        $validated = $request->validate([
-            'location_id' => ['required', 'integer', 'exists:locations,id'],
-            'product_id' => ['required', 'integer', 'exists:products,id'],
-            'type' => ['required', 'in:adjustment,return'],
-            'qty_delta' => ['required', 'integer', 'not_in:0'],
-            'reference_no' => ['required', 'string', 'max:100'],
-            'notes' => ['required', 'string'],
-        ]);
+        $validated = $request->validated();
 
         $stock = $inventoryService->adjustStock(
             $validated['location_id'],

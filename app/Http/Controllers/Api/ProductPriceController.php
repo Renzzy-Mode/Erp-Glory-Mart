@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\StoreProductPriceRequest;
 use App\Models\ActivityLog;
 use App\Models\ProductPrice;
 use Illuminate\Http\JsonResponse;
@@ -19,17 +20,9 @@ class ProductPriceController extends Controller
         return response()->json($prices);
     }
 
-    public function store(Request $request): JsonResponse
+    public function store(StoreProductPriceRequest $request): JsonResponse
     {
-        $validated = $request->validate([
-            'product_id' => ['required', 'integer', 'exists:products,id'],
-            'customer_type' => ['required', 'in:umum,member,grosir'],
-            'selling_price' => ['required', 'numeric', 'min:0'],
-            'margin_percent' => ['nullable', 'numeric', 'min:0'],
-            'valid_from' => ['required', 'date'],
-            'valid_until' => ['nullable', 'date', 'after_or_equal:valid_from'],
-            'is_active' => ['boolean'],
-        ]);
+        $validated = $request->validated();
 
         $price = ProductPrice::create([
             ...$validated,

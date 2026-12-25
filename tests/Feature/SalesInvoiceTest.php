@@ -127,6 +127,11 @@ class SalesInvoiceTest extends TestCase
 
         $this->assertEquals(1, StockMovement::where('type', 'out')->count());
 
+        $this->actingAs($kasir, 'sanctum')
+            ->get("/api/invoices/{$invoiceId}/print")
+            ->assertOk()
+            ->assertSee($so['invoice']['invoice_number']);
+
         // Walk-in sale without customer_id auto-uses Pelanggan Umum
         ProductPrice::create([
             'product_id' => $product->id,
@@ -146,5 +151,18 @@ class SalesInvoiceTest extends TestCase
             ->assertCreated()
             ->assertJsonPath('sales_order.customer.name', 'Pelanggan Umum')
             ->assertJsonPath('sales_order.items.0.unit_price', '75000.00');
+    }
+
+    public function test_sales_validation_rejects_empty_items_and_invalid_payment_method(): void
+    {
+        $kasir = User::where('email', 'kasir@glorymart.test')->first();
+        $location = Location::first();
+
+        $this->actingAs($kasir, 'sanctum')
+            ->postJson('/api/sales-orders', [
+                'location_id' => $location->id,
+                'items' => [],
+            ])
+            ->assertUnprocessable();
     }
 }

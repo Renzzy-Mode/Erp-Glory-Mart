@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\StoreProductRequest;
+use App\Http\Requests\UpdateProductRequest;
 use App\Models\Product;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -19,19 +21,9 @@ class ProductController extends Controller
         return response()->json($products);
     }
 
-    public function store(Request $request): JsonResponse
+    public function store(StoreProductRequest $request): JsonResponse
     {
-        $validated = $request->validate([
-            'category_id' => ['required', 'integer', 'exists:categories,id'],
-            'sku' => ['required', 'string', 'max:100', 'unique:products,sku'],
-            'barcode' => ['nullable', 'string', 'max:100', 'unique:products,barcode'],
-            'name' => ['required', 'string', 'max:255'],
-            'unit' => ['required', 'string', 'max:50'],
-            'last_purchase_price' => ['numeric', 'min:0'],
-            'is_active' => ['boolean'],
-        ]);
-
-        $product = Product::create($validated);
+        $product = Product::create($request->validated());
 
         return response()->json(['product' => $product->load('category')], 201);
     }
@@ -43,19 +35,9 @@ class ProductController extends Controller
         ]);
     }
 
-    public function update(Request $request, Product $product): JsonResponse
+    public function update(UpdateProductRequest $request, Product $product): JsonResponse
     {
-        $validated = $request->validate([
-            'category_id' => ['sometimes', 'integer', 'exists:categories,id'],
-            'sku' => ['sometimes', 'string', 'max:100', "unique:products,sku,{$product->id}"],
-            'barcode' => ['nullable', 'string', 'max:100', "unique:products,barcode,{$product->id}"],
-            'name' => ['sometimes', 'string', 'max:255'],
-            'unit' => ['sometimes', 'string', 'max:50'],
-            'last_purchase_price' => ['sometimes', 'numeric', 'min:0'],
-            'is_active' => ['sometimes', 'boolean'],
-        ]);
-
-        $product->update($validated);
+        $product->update($request->validated());
 
         return response()->json(['product' => $product->load('category')]);
     }

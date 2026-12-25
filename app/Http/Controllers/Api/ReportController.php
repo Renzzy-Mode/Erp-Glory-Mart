@@ -12,8 +12,10 @@ use App\Models\SalesOrder;
 use App\Models\SalesOrderItem;
 use App\Models\Stock;
 use App\Models\StockMovement;
+use App\Services\ReportExportService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class ReportController extends Controller
 {
@@ -187,5 +189,45 @@ class ReportController extends Controller
                 'estimated_gross_margin' => number_format($grossMargin, 2, '.', ''),
             ],
         ]);
+    }
+
+    public function export(Request $request, string $type, ReportExportService $exportService): StreamedResponse|JsonResponse
+    {
+        return match ($type) {
+            'stocks' => $exportService->streamCsv(
+                'laporan-stok.csv',
+                ['SKU', 'Barcode', 'Produk', 'Kategori', 'Lokasi', 'Qty', 'Min Stok', 'Status'],
+                collect($this->stockReport($request)->getData(true)['stocks'])->map(fn ($r) => [
+                    $r['sku'], $r['barcode'], $r['product_name'], $r['category'], $r['location'], $r['quantity'], $r['min_stock'], $r['status'],
+                ])
+            ),
+            'purchasing' => $exportService->streamCsv(
+                'laporan-pembelian.csv',
+                ['No PO', 'Tanggal', 'Supplier', 'Lokasi', 'Status', 'Qty Dipesan', 'Qty Diterima', 'Total'],
+                collect($this->purchasingReport($request)->getData(true)['orders'])->map(fn ($r) => [
+                    $r['po_number'], $r['order_date'], $r['supplier'], $r['location'], $r['status'], $r['qty_ordered'], $r['qty_received'], $r['total_amount'],
+                ])
+            ),
+            'customers-prices' => $exportService->streamCsv(
+                'laporan-pelanggan.csv',
+                ['Nama', 'Tipe', 'No WA', 'Jumlah Transaksi', 'Total Belanja', 'Kunjungan Terakhir'],
+                collect($this->customerPriceReport()->getData(true)['customers'])->map(fn ($r) => [
+                    $r['name'], $r['customer_type'], $r['phone_wa'], $r['transaction_count'], $r['total_spent'], $r['last_visit'],
+                ])
+            ),
+            'reviews' => $exportService->streamCsv(
+                'laporan-review.csv',
+                ['Produk', 'Pelanggan', 'Rating', 'Kategori', 'Ulasan', 'Tanggal'],
+                collect($this->reviewReport($request)->getData(true)['reviews'])->map(fn ($r) => [
+                    $r['product']['name'] ?? '-', $r['customer']['name'] ?? '-', $r['rating'], $r['feedback_category'], $r['review_text'], $r['reviewed_at'],
+                ])
+            ),
+            'sales-margin' => $exportService->streamCsv(
+                'laporan-penjualan-margin.csv',
+                ['Jumlah Transaksi', 'Total Omzet', 'Estimasi HPP', 'Estimasi Margin Kotor'],
+                [array_values($this->salesMarginReport($request)->getData(true)['summary'])]
+            ),
+            default => response()->json(['message' => 'Tipe laporan tidak valid.'], 404),
+        };
     }
 }

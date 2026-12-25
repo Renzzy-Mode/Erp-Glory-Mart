@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\StoreProductReviewRequest;
 use App\Models\ActivityLog;
 use App\Models\ProductReview;
 use App\Models\SalesOrderItem;
@@ -23,14 +24,9 @@ class ProductReviewController extends Controller
         return response()->json($reviews);
     }
 
-    public function store(Request $request): JsonResponse
+    public function store(StoreProductReviewRequest $request): JsonResponse
     {
-        $validated = $request->validate([
-            'sales_order_item_id' => ['required', 'integer', 'exists:sales_order_items,id', 'unique:product_reviews,sales_order_item_id'],
-            'rating' => ['required', 'integer', 'min:1', 'max:5'],
-            'feedback_category' => ['required', 'in:kualitas,harga,kemasan,pelayanan'],
-            'review_text' => ['nullable', 'string'],
-        ]);
+        $validated = $request->validated();
 
         $item = SalesOrderItem::with('salesOrder')->findOrFail($validated['sales_order_item_id']);
 

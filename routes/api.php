@@ -95,6 +95,7 @@ Route::middleware('auth:sanctum')->group(function () {
 
     Route::get('/invoices', [InvoiceController::class, 'index'])->middleware('permission:invoices.view');
     Route::get('/invoices/{invoice}', [InvoiceController::class, 'show'])->middleware('permission:invoices.view');
+    Route::get('/invoices/{invoice}/print', [InvoiceController::class, 'print'])->middleware('permission:invoices.view');
     Route::post('/invoices/{invoice}/payments', [InvoiceController::class, 'pay'])->middleware('permission:invoices.create');
 
     // Dashboard & 6 Laporan Resmi
@@ -104,4 +105,5 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/reports/customers-prices', [ReportController::class, 'customerPriceReport'])->middleware('permission:reports.view');
     Route::get('/reports/reviews', [ReportController::class, 'reviewReport'])->middleware('permission:reports.view');
     Route::get('/reports/sales-margin', [ReportController::class, 'salesMarginReport'])->middleware('permission:reports.view');
+    Route::get('/reports/{type}/export', [ReportController::class, 'export'])->middleware('permission:reports.view');
 });

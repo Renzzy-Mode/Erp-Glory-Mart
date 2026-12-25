@@ -84,4 +84,21 @@ class AuthRbacTest extends TestCase
             ->getJson('/api/activity-logs')
             ->assertOk();
     }
+
+    public function test_role_least_privilege_matrix_across_modules(): void
+    {
+        $kasir = User::where('email', 'kasir@glorymart.test')->first();
+        $gudang = User::where('email', 'gudang@glorymart.test')->first();
+        $pembelian = User::where('email', 'pembelian@glorymart.test')->first();
+        $admin = User::where('email', 'admin@glorymart.test')->first();
+
+        $this->actingAs($kasir, 'sanctum')->getJson('/api/purchase-orders')->assertForbidden();
+        $this->actingAs($kasir, 'sanctum')->getJson('/api/reports/sales-margin')->assertForbidden();
+
+        $this->actingAs($gudang, 'sanctum')->postJson('/api/sales-orders', [])->assertForbidden();
+        $this->actingAs($gudang, 'sanctum')->getJson('/api/users')->assertForbidden();
+
+        $this->actingAs($pembelian, 'sanctum')->postJson('/api/stocks/adjust', [])->assertForbidden();
+        $this->actingAs($admin, 'sanctum')->getJson('/api/reports/stocks')->assertForbidden();
+    }
 }

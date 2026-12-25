@@ -110,5 +110,14 @@ class ReportsTest extends TestCase
             ->assertJsonPath('summary.total_revenue', '20000.00')
             ->assertJsonPath('summary.estimated_cogs', '12000.00')
             ->assertJsonPath('summary.estimated_gross_margin', '8000.00');
+
+        $this->actingAs($manager, 'sanctum')
+            ->get('/api/reports/stocks/export')
+            ->assertOk()
+            ->assertHeader('content-type', 'text/csv; charset=UTF-8');
+
+        $this->actingAs($manager, 'sanctum')
+            ->get('/api/reports/unknown/export')
+            ->assertNotFound();
     }
 }

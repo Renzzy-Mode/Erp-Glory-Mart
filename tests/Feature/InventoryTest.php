@@ -99,4 +99,22 @@ class InventoryTest extends TestCase
             ->assertOk()
             ->assertJsonCount(2, 'data');
     }
+
+    public function test_adjust_stock_requires_notes_and_valid_type(): void
+    {
+        $warehouse = User::where('email', 'gudang@glorymart.test')->first();
+        $location = Location::first();
+        $cat = Category::create(['name' => 'Umum']);
+        $product = Product::create(['category_id' => $cat->id, 'sku' => 'UMM-001', 'name' => 'Tisu', 'unit' => 'pack']);
+
+        $this->actingAs($warehouse, 'sanctum')
+            ->postJson('/api/stocks/adjust', [
+                'location_id' => $location->id,
+                'product_id' => $product->id,
+                'type' => 'invalid_type',
+                'qty_delta' => 5,
+            ])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['type', 'notes']);
+    }
 }

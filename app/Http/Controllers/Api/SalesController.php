@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\StoreSalesOrderRequest;
 use App\Models\SalesOrder;
 use App\Services\SalesService;
 use Illuminate\Http\JsonResponse;
@@ -22,20 +23,9 @@ class SalesController extends Controller
         return response()->json($orders);
     }
 
-    public function store(Request $request): JsonResponse
+    public function store(StoreSalesOrderRequest $request): JsonResponse
     {
-        $validated = $request->validate([
-            'customer_id' => ['nullable', 'integer', 'exists:customers,id'],
-            'customer_branch_id' => ['nullable', 'integer', 'exists:customer_branches,id'],
-            'location_id' => ['required', 'integer', 'exists:locations,id'],
-            'tax_amount' => ['sometimes', 'numeric', 'min:0'],
-            'items' => ['required', 'array', 'min:1'],
-            'items.*.product_id' => ['required', 'integer', 'exists:products,id'],
-            'items.*.qty' => ['required', 'integer', 'min:1'],
-            'items.*.discount_percent' => ['sometimes', 'numeric', 'min:0', 'max:100'],
-        ]);
-
-        $salesOrder = $this->salesService->createSale($request->user(), $validated);
+        $salesOrder = $this->salesService->createSale($request->user(), $request->validated());
 
         return response()->json(['sales_order' => $salesOrder], 201);
     }

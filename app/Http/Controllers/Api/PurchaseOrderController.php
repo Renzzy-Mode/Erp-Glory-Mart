@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\ReceiveGoodsRequest;
+use App\Http\Requests\StorePurchaseOrderRequest;
 use App\Models\PurchaseOrder;
 use App\Services\PurchasingService;
 use Illuminate\Http\JsonResponse;
@@ -22,20 +24,9 @@ class PurchaseOrderController extends Controller
         return response()->json($orders);
     }
 
-    public function store(Request $request): JsonResponse
+    public function store(StorePurchaseOrderRequest $request): JsonResponse
     {
-        $validated = $request->validate([
-            'supplier_id' => ['required', 'integer', 'exists:suppliers,id'],
-            'location_id' => ['required', 'integer', 'exists:locations,id'],
-            'order_date' => ['required', 'date'],
-            'status' => ['sometimes', 'in:draft,pending_approval'],
-            'items' => ['required', 'array', 'min:1'],
-            'items.*.product_id' => ['required', 'integer', 'exists:products,id'],
-            'items.*.qty_ordered' => ['required', 'integer', 'min:1'],
-            'items.*.unit_cost' => ['required', 'numeric', 'min:0'],
-        ]);
-
-        $po = $this->purchasingService->createPurchaseOrder($request->user(), $validated);
+        $po = $this->purchasingService->createPurchaseOrder($request->user(), $request->validated());
 
         return response()->json(['purchase_order' => $po], 201);
     }
@@ -64,16 +55,9 @@ class PurchaseOrderController extends Controller
         ]);
     }
 
-    public function receive(Request $request): JsonResponse
+    public function receive(ReceiveGoodsRequest $request): JsonResponse
     {
-        $validated = $request->validate([
-            'purchase_order_item_id' => ['required', 'integer', 'exists:purchase_order_items,id'],
-            'qty_received' => ['required', 'integer', 'min:1'],
-            'delivery_date' => ['required', 'date'],
-            'notes' => ['nullable', 'string'],
-        ]);
-
-        $receipt = $this->purchasingService->receiveGoods($request->user(), $validated);
+        $receipt = $this->purchasingService->receiveGoods($request->user(), $request->validated());
 
         return response()->json([
             'message' => 'Penerimaan barang berhasil dicatat.',

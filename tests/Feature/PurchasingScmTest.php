@@ -134,4 +134,42 @@ class PurchasingScmTest extends TestCase
         $this->assertEquals('35000.00', $product->fresh()->last_purchase_price);
         $this->assertEquals(2, StockMovement::where('product_id', $product->id)->where('type', 'in')->count());
     }
+
+    public function test_cannot_double_approve_po_or_receive_unapproved_po(): void
+    {
+        $purchasing = User::where('email', 'pembelian@glorymart.test')->first();
+        $manager = User::where('email', 'manajer@glorymart.test')->first();
+        $warehouse = User::where('email', 'gudang@glorymart.test')->first();
+        $location = Location::first();
+
+        $cat = Category::create(['name' => 'Snack']);
+        $product = Product::create(['category_id' => $cat->id, 'sku' => 'SNK-001', 'name' => 'Keripik', 'unit' => 'pcs']);
+        $supplier = Supplier::create(['name' => 'PT Snack', 'address' => 'Jakarta', 'phone' => '08111']);
+
+        $po = $this->actingAs($purchasing, 'sanctum')
+            ->postJson('/api/purchase-orders', [
+                'supplier_id' => $supplier->id,
+                'location_id' => $location->id,
+                'order_date' => '2026-12-25',
+                'items' => [['product_id' => $product->id, 'qty_ordered' => 5, 'unit_cost' => 10000]],
+            ])
+            ->assertCreated()
+            ->json('purchase_order');
+
+        $this->actingAs($warehouse, 'sanctum')
+            ->postJson('/api/goods-receipts', [
+                'purchase_order_item_id' => $po['items'][0]['id'],
+                'qty_received' => 1,
+                'delivery_date' => '2026-12-25',
+            ])
+            ->assertUnprocessable();
+
+        $this->actingAs($manager, 'sanctum')
+            ->postJson("/api/purchase-orders/{$po['id']}/approve")
+            ->assertOk();
+
+        $this->actingAs($manager, 'sanctum')
+            ->postJson("/api/purchase-orders/{$po['id']}/approve")
+            ->assertUnprocessable();
+    }
 }

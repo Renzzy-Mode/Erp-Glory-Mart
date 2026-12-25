@@ -111,4 +111,27 @@ class MasterDataTest extends TestCase
         $this->actingAs($kasir, 'sanctum')->getJson('/api/products')->assertOk();
         $this->actingAs($kasir, 'sanctum')->postJson('/api/products', [])->assertForbidden();
     }
+
+    public function test_duplicate_sku_and_barcode_are_rejected(): void
+    {
+        $manager = User::where('email', 'manajer@glorymart.test')->first();
+        $cat = $this->actingAs($manager, 'sanctum')
+            ->postJson('/api/categories', ['name' => 'Minuman'])
+            ->assertCreated()
+            ->json('category');
+
+        $payload = [
+            'category_id' => $cat['id'],
+            'sku' => 'DUP-001',
+            'barcode' => '8990000000001',
+            'name' => 'Kopi Kaleng',
+            'unit' => 'kaleng',
+        ];
+
+        $this->actingAs($manager, 'sanctum')->postJson('/api/products', $payload)->assertCreated();
+        $this->actingAs($manager, 'sanctum')
+            ->postJson('/api/products', $payload)
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['sku', 'barcode']);
+    }
 }
