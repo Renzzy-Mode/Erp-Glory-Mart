@@ -25,4 +25,14 @@ class Customer extends Model
     {
         return $this->hasMany(CustomerContact::class);
     }
+
+    public function salesOrders(): HasMany
+    {
+        return $this->hasMany(SalesOrder::class);
+    }
+
+    public function invoices(): HasMany
+    {
+        return $this->hasMany(Invoice::class);
+    }
 }

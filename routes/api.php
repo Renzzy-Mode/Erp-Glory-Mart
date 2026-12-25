@@ -9,6 +9,7 @@ use App\Http\Controllers\Api\InvoiceController;
 use App\Http\Controllers\Api\LocationController;
 use App\Http\Controllers\Api\ProductController;
 use App\Http\Controllers\Api\ProductPriceController;
+use App\Http\Controllers\Api\ProductReviewController;
 use App\Http\Controllers\Api\PurchaseOrderController;
 use App\Http\Controllers\Api\RoleController;
 use App\Http\Controllers\Api\SalesController;
@@ -63,6 +64,11 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::put('/customers/{customer}', [CustomerController::class, 'update'])->middleware('permission:crm.manage');
     Route::post('/customers/{customer}/branches', [CustomerController::class, 'storeBranch'])->middleware('permission:crm.manage');
     Route::post('/customers/{customer}/contacts', [CustomerController::class, 'storeContact'])->middleware('permission:crm.manage');
+    Route::get('/customers/{customer}/history', [CustomerController::class, 'history'])->middleware('permission:crm.view');
+
+    Route::get('/product-reviews', [ProductReviewController::class, 'index'])->middleware('permission:crm.view');
+    Route::post('/product-reviews', [ProductReviewController::class, 'store'])->middleware('permission:crm.manage');
+    Route::patch('/product-reviews/{productReview}/visibility', [ProductReviewController::class, 'toggleVisibility'])->middleware('permission:crm.manage');
 
     Route::get('/product-prices', [ProductPriceController::class, 'index'])->middleware('permission:master.view');
     Route::post('/product-prices', [ProductPriceController::class, 'store'])->middleware('permission:master.manage');

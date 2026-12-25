@@ -77,4 +77,25 @@ class CustomerController extends Controller
 
         return response()->json(['contact' => $contact], 201);
     }
+
+    public function history(Customer $customer): JsonResponse
+    {
+        $salesOrders = $customer->salesOrders()
+            ->with(['items.product', 'items.review', 'invoice.payments'])
+            ->latest('order_date')
+            ->get();
+
+        $totalSpent = (float) $customer->invoices()->sum('total_amount');
+        $lastVisit = $salesOrders->first()?->order_date;
+
+        return response()->json([
+            'customer' => $customer->load(['branches', 'contacts']),
+            'summary' => [
+                'transaction_count' => $salesOrders->count(),
+                'total_spent' => number_format($totalSpent, 2, '.', ''),
+                'last_visit' => $lastVisit,
+            ],
+            'sales_orders' => $salesOrders,
+        ]);
+    }
 }
