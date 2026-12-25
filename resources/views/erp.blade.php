@@ -33,15 +33,16 @@
         .brand-badge { width: 36px; height: 36px; border-radius: 8px; background: var(--navy); color: #fff; font-weight: 800; display: flex; align-items: center; justify-content: center; border-bottom: 3px solid var(--amber); }
         .brand h1 { font-size: 20px; color: var(--navy); }
         .login-sub { color: var(--muted); font-size: 13px; margin-bottom: 24px; }
-        label { display: block; font-size: 13px; font-weight: 600; color: var(--text); margin-bottom: 6px; }
-        input, select, textarea { width: 100%; padding: 9px 12px; border: 1px solid var(--border); border-radius: 8px; font-size: 14px; margin-bottom: 14px; background: #fff; }
+        label { display: block; font-size: 12px; font-weight: 600; color: var(--text); margin-bottom: 4px; }
+        input, select, textarea { width: 100%; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; font-size: 13px; margin-bottom: 10px; background: #fff; }
         input:focus, select:focus, textarea:focus { outline: 2px solid rgba(217,119,6,.35); border-color: var(--amber); }
-        .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; border: none; border-radius: 8px; padding: 9px 16px; font-size: 14px; font-weight: 600; cursor: pointer; transition: .15s; }
+        .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; border: none; border-radius: 8px; padding: 8px 14px; font-size: 13px; font-weight: 600; cursor: pointer; transition: .15s; white-space: nowrap; }
         .btn-primary { background: var(--amber); color: #fff; }
         .btn-primary:hover { background: var(--amber-hover); }
         .btn-navy { background: var(--navy); color: #fff; }
+        .btn-danger { background: var(--err); color: #fff; }
         .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
-        .btn-sm { padding: 6px 10px; font-size: 12px; }
+        .btn-sm { padding: 5px 9px; font-size: 12px; }
         .w-full { width: 100%; }
         .alert { padding: 10px 12px; border-radius: 8px; font-size: 13px; margin-bottom: 14px; }
         .alert-err { background: var(--err-bg); color: var(--err); }
@@ -73,18 +74,24 @@
 
         .card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 18px; margin-bottom: 18px; overflow-x: auto; }
         .card-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; gap: 12px; flex-wrap: wrap; }
-        .card h3 { font-size: 15px; color: var(--navy); }
+        .card h3 { font-size: 15px; color: var(--navy); margin-bottom: 12px; }
         table { width: 100%; border-collapse: collapse; font-size: 13px; }
-        th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+        th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--border); white-space: nowrap; vertical-align: middle; }
         th { background: #F1F5F9; color: var(--muted); font-weight: 600; font-size: 12px; }
         .badge { display: inline-block; padding: 3px 8px; border-radius: 99px; font-size: 11px; font-weight: 600; }
         .badge-ok { background: var(--ok-bg); color: var(--ok); }
         .badge-warn { background: var(--warn-bg); color: var(--warn); }
         .badge-err { background: var(--err-bg); color: var(--err); }
-        .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
-        .tabs { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
-        .tabs button.active { background: var(--navy); color: #fff; border-color: var(--navy); }
+        .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; }
+        .form-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; align-items: end; }
+        .inline-form { display: flex; gap: 6px; align-items: center; }
+        .inline-form input, .inline-form select { margin-bottom: 0; width: auto; min-width: 72px; padding: 5px 8px; font-size: 12px; }
+        .perm-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); gap: 6px; margin: 10px 0; }
+        .perm-item { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 500; margin: 0; cursor: pointer; }
+        .perm-item input { width: auto; margin: 0; }
         .muted { color: var(--muted); font-size: 13px; }
+        .role-box { border: 1px solid var(--border); border-radius: 8px; padding: 12px; margin-bottom: 12px; }
+        .role-box-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
 
         @media (max-width: 820px) {
             .app { flex-direction: column; }
@@ -165,12 +172,13 @@
     }[c]));
 
     const rp = (n) => 'Rp ' + Number(n || 0).toLocaleString('id-ID', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+    const today = () => new Date().toISOString().slice(0, 10);
 
     const toast = (msg, ok = true) => {
         const el = document.getElementById('toast');
         el.textContent = msg;
         el.className = 'alert ' + (ok ? 'alert-ok' : 'alert-err');
-        setTimeout(() => el.classList.add('hidden'), 3500);
+        setTimeout(() => el.classList.add('hidden'), 4000);
     };
 
     async function api(path, opts = {}) {
@@ -243,51 +251,263 @@
                     <div class="kpi-card"><div class="kpi-label">Total Pelanggan</div><div class="kpi-val">${esc(k.total_customers)}</div></div>
                     <div class="kpi-card"><div class="kpi-label">Invoice Belum Lunas</div><div class="kpi-val">${esc(k.unpaid_invoices_count)}</div></div>
                 </div>
-                <div class="card"><h3>Selamat Datang di GloryMart WebERP</h3><p class="muted" style="margin-top:6px;">Gunakan menu di samping untuk mengelola data master, pengadaan (SCM), inventaris, transaksi kasir, CRM, laporan resmi, dan audit log sesuai hak akses peran Anda.</p></div>
+                <div class="card"><h3>Selamat Datang di GloryMart WebERP</h3><p class="muted">Gunakan menu di samping untuk mengelola data master, pengadaan (SCM), inventaris, transaksi kasir, CRM, laporan resmi, serta manajemen pengguna & audit log sesuai hak akses peran Anda.</p></div>
             `;
         },
 
         async master(el) {
-            const [cats, prods, sups, custs] = await Promise.all([
+            const [locs, cats, prods, sups, prices, custs] = await Promise.all([
+                api('/locations'),
                 api('/categories'),
                 api('/products'),
                 api('/suppliers'),
+                api('/product-prices'),
                 can('crm.view') ? api('/customers') : Promise.resolve({ customers: { data: [] } }),
             ]);
+
+            const catOpts = cats.categories.map((c) => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('');
+            const prodOpts = prods.data.map((p) => `<option value="${esc(p.id)}">${esc(p.sku)} — ${esc(p.name)}</option>`).join('');
+            const custOpts = custs.customers.data.map((c) => `<option value="${esc(c.id)}">${esc(c.name)} (${esc(c.customer_type)})</option>`).join('');
+
             el.innerHTML = `
                 <div class="grid-2">
                     <div class="card">
-                        <h3>Kategori (${esc(cats.categories.length)})</h3>
-                        ${tableHtml(['Nama', 'Deskripsi'], cats.categories.map((c) => `<tr><td>${esc(c.name)}</td><td>${esc(c.description || '-')}</td></tr>`))}
+                        <h3>Lokasi / Gudang (${esc(locs.locations.length)})</h3>
+                        ${can('master.manage') ? `
+                        <form id="form-location" style="margin-bottom:12px;">
+                            <div class="form-row">
+                                <div><label>Kode</label><input name="code" placeholder="LOC-002" required></div>
+                                <div><label>Nama</label><input name="name" placeholder="Cabang Bekasi" required></div>
+                                <div><label>Alamat</label><input name="address" placeholder="Alamat"></div>
+                            </div>
+                            <button class="btn btn-primary btn-sm" type="submit">Tambah Lokasi</button>
+                        </form>` : ''}
+                        ${tableHtml(['Kode', 'Nama', 'Alamat'], locs.locations.map((l) => `<tr><td>${esc(l.code)}</td><td>${esc(l.name)}</td><td>${esc(l.address || '-')}</td></tr>`))}
                     </div>
+
                     <div class="card">
-                        <h3>Pemasok (${esc(sups.suppliers.data.length)})</h3>
-                        ${tableHtml(['Nama', 'Telepon', 'Alamat'], sups.suppliers.data.map((s) => `<tr><td>${esc(s.name)}</td><td>${esc(s.phone)}</td><td>${esc(s.address)}</td></tr>`))}
+                        <h3>Kategori (${esc(cats.categories.length)})</h3>
+                        ${can('master.manage') ? `
+                        <form id="form-category" style="margin-bottom:12px;">
+                            <div class="form-row">
+                                <div><label>Nama Kategori</label><input name="name" placeholder="Sembako" required></div>
+                                <div><label>Deskripsi</label><input name="description" placeholder="Opsional"></div>
+                            </div>
+                            <button class="btn btn-primary btn-sm" type="submit">Tambah Kategori</button>
+                        </form>` : ''}
+                        ${tableHtml(['Nama', 'Deskripsi', 'Aksi'], cats.categories.map((c) => `
+                            <tr>
+                                <td>${esc(c.name)}</td><td>${esc(c.description || '-')}</td>
+                                <td>${can('master.manage') ? `<button class="btn btn-danger btn-sm" data-del-cat="${esc(c.id)}">Hapus</button>` : '-'}</td>
+                            </tr>
+                        `))}
                     </div>
                 </div>
+
                 <div class="card">
                     <h3>Produk (${esc(prods.data.length)})</h3>
-                    ${tableHtml(['SKU', 'Nama', 'Kategori', 'Satuan', 'Harga Beli Terakhir', 'Status'], prods.data.map((p) => `
+                    ${can('master.manage') ? `
+                    <form id="form-product" style="margin-bottom:14px;">
+                        <div class="form-row">
+                            <div><label>Kategori</label><select name="category_id" required>${catOpts}</select></div>
+                            <div><label>SKU</label><input name="sku" placeholder="SKU-001" required></div>
+                            <div><label>Barcode</label><input name="barcode" placeholder="Opsional"></div>
+                            <div><label>Nama Produk</label><input name="name" placeholder="Beras 5kg" required></div>
+                            <div><label>Satuan</label><input name="unit" placeholder="pcs/kg/dus" required></div>
+                            <div><label>Harga Beli Awal</label><input name="last_purchase_price" type="number" step="0.01" min="0" value="0"></div>
+                        </div>
+                        <button class="btn btn-primary btn-sm" type="submit">Tambah Produk</button>
+                    </form>` : ''}
+                    ${tableHtml(['SKU', 'Nama', 'Kategori', 'Satuan', 'Harga Beli Terakhir', 'Status', 'Aksi'], prods.data.map((p) => `
                         <tr>
                             <td>${esc(p.sku)}</td><td>${esc(p.name)}</td><td>${esc(p.category?.name || '-')}</td>
                             <td>${esc(p.unit)}</td><td>${esc(rp(p.last_purchase_price))}</td>
                             <td><span class="badge ${p.is_active ? 'badge-ok' : 'badge-err'}">${p.is_active ? 'Aktif' : 'Nonaktif'}</span></td>
+                            <td>${can('master.manage') ? `<button class="btn btn-danger btn-sm" data-del-prod="${esc(p.id)}">Hapus</button>` : '-'}</td>
                         </tr>
                     `))}
                 </div>
-                ${can('crm.view') ? `
+
                 <div class="card">
-                    <h3>Pelanggan (${esc(custs.customers.data.length)})</h3>
-                    ${tableHtml(['Nama', 'Tipe', 'No. WA', 'Terdaftar'], custs.customers.data.map((c) => `
-                        <tr><td>${esc(c.name)}</td><td>${esc(c.customer_type)}</td><td>${esc(c.branches?.[0]?.phone_wa || '-')}</td><td>${esc(c.registered_at?.slice(0,10) || '-')}</td></tr>
+                    <h3>Harga Jual Bertingkat & Promo (${esc(prices.data.length)})</h3>
+                    ${can('master.manage') ? `
+                    <form id="form-price" style="margin-bottom:14px;">
+                        <div class="form-row">
+                            <div><label>Produk</label><select name="product_id" required>${prodOpts}</select></div>
+                            <div><label>Tipe Pelanggan</label><select name="customer_type"><option value="umum">umum</option><option value="member">member</option><option value="grosir">grosir</option></select></div>
+                            <div><label>Harga Jual</label><input name="selling_price" type="number" step="0.01" min="0" required></div>
+                            <div><label>Margin %</label><input name="margin_percent" type="number" step="0.01" min="0" placeholder="Opsional"></div>
+                            <div><label>Berlaku Dari</label><input name="valid_from" type="date" value="${today()}" required></div>
+                        </div>
+                        <button class="btn btn-primary btn-sm" type="submit">Simpan Harga Jual</button>
+                    </form>` : ''}
+                    ${tableHtml(['Produk', 'Tipe', 'Harga Jual', 'Berlaku', 'Approval', 'Aksi'], prices.data.map((p) => `
+                        <tr>
+                            <td>${esc(p.product?.name || '-')}</td><td>${esc(p.customer_type)}</td><td>${esc(rp(p.selling_price))}</td>
+                            <td>${esc(p.valid_from?.slice(0,10))}</td>
+                            <td><span class="badge ${p.approved_by ? 'badge-ok' : 'badge-warn'}">${p.approved_by ? 'Approved' : 'Pending'}</span></td>
+                            <td>${(!p.approved_by && can('reports.view')) ? `<button class="btn btn-navy btn-sm" data-approve-price="${esc(p.id)}">Approve</button>` : '-'}</td>
+                        </tr>
                     `))}
-                </div>` : ''}
+                </div>
+
+                <div class="grid-2">
+                    <div class="card">
+                        <h3>Pemasok (${esc(sups.suppliers.data.length)})</h3>
+                        ${can('master.manage') ? `
+                        <form id="form-supplier" style="margin-bottom:12px;">
+                            <div class="form-row">
+                                <div><label>Nama</label><input name="name" required></div>
+                                <div><label>Telepon</label><input name="phone" required></div>
+                                <div><label>Email</label><input name="email" type="email" placeholder="Opsional"></div>
+                                <div><label>Alamat</label><input name="address" required></div>
+                            </div>
+                            <button class="btn btn-primary btn-sm" type="submit">Tambah Pemasok</button>
+                        </form>` : ''}
+                        ${tableHtml(['Nama', 'Telepon', 'Alamat'], sups.suppliers.data.map((s) => `<tr><td>${esc(s.name)}</td><td>${esc(s.phone)}</td><td>${esc(s.address)}</td></tr>`))}
+                    </div>
+
+                    ${can('crm.view') ? `
+                    <div class="card">
+                        <h3>Pelanggan (${esc(custs.customers.data.length)})</h3>
+                        ${can('crm.manage') ? `
+                        <form id="form-customer" style="margin-bottom:12px;">
+                            <div class="form-row">
+                                <div><label>Nama</label><input name="name" required></div>
+                                <div><label>Tipe</label><select name="customer_type"><option value="umum">umum</option><option value="member">member</option><option value="grosir">grosir</option></select></div>
+                                <div><label>Tanggal Daftar</label><input name="registered_at" type="date" value="${today()}" required></div>
+                            </div>
+                            <button class="btn btn-primary btn-sm" type="submit">Tambah Pelanggan</button>
+                        </form>
+                        ${custs.customers.data.length ? `
+                        <form id="form-branch" style="margin-bottom:12px;">
+                            <div class="form-row">
+                                <div><label>Pelanggan</label><select name="customer_id" required>${custOpts}</select></div>
+                                <div><label>No. WA</label><input name="phone_wa" placeholder="0812..." required></div>
+                                <div><label>Alamat</label><input name="address" required></div>
+                            </div>
+                            <button class="btn btn-outline btn-sm" type="submit">Tambah Cabang / No. WA</button>
+                        </form>` : ''}` : ''}
+                        ${tableHtml(['Nama', 'Tipe', 'No. WA', 'Terdaftar'], custs.customers.data.map((c) => `
+                            <tr><td>${esc(c.name)}</td><td>${esc(c.customer_type)}</td><td>${esc(c.branches?.[0]?.phone_wa || '-')}</td><td>${esc(c.registered_at?.slice(0,10) || '-')}</td></tr>
+                        `))}
+                    </div>` : ''}
+                </div>
             `;
+
+            const bind = (id, handler) => {
+                const f = document.getElementById(id);
+                if (f) f.onsubmit = async (e) => {
+                    e.preventDefault();
+                    try { await handler(new FormData(f)); renderView(); }
+                    catch (err) { toast(err.message, false); }
+                };
+            };
+
+            bind('form-location', async (fd) => {
+                await api('/locations', { method: 'POST', body: JSON.stringify(Object.fromEntries(fd)) });
+                toast('Lokasi berhasil ditambahkan.');
+            });
+            bind('form-category', async (fd) => {
+                await api('/categories', { method: 'POST', body: JSON.stringify(Object.fromEntries(fd)) });
+                toast('Kategori berhasil ditambahkan.');
+            });
+            bind('form-product', async (fd) => {
+                const p = Object.fromEntries(fd);
+                if (!p.barcode) delete p.barcode;
+                await api('/products', { method: 'POST', body: JSON.stringify(p) });
+                toast('Produk berhasil ditambahkan.');
+            });
+            bind('form-price', async (fd) => {
+                const p = Object.fromEntries(fd);
+                if (!p.margin_percent) delete p.margin_percent;
+                await api('/product-prices', { method: 'POST', body: JSON.stringify(p) });
+                toast('Harga jual berhasil disimpan.');
+            });
+            bind('form-supplier', async (fd) => {
+                const p = Object.fromEntries(fd);
+                if (!p.email) delete p.email;
+                await api('/suppliers', { method: 'POST', body: JSON.stringify(p) });
+                toast('Pemasok berhasil ditambahkan.');
+            });
+            bind('form-customer', async (fd) => {
+                await api('/customers', { method: 'POST', body: JSON.stringify(Object.fromEntries(fd)) });
+                toast('Pelanggan berhasil ditambahkan.');
+            });
+            bind('form-branch', async (fd) => {
+                const cid = fd.get('customer_id');
+                await api(`/customers/${cid}/branches`, { method: 'POST', body: JSON.stringify({ address: fd.get('address'), phone_wa: fd.get('phone_wa') }) });
+                toast('Cabang / No. WA berhasil ditambahkan.');
+            });
+
+            el.querySelectorAll('[data-del-cat]').forEach((b) => b.onclick = async () => {
+                try { await api(`/categories/${b.dataset.delCat}`, { method: 'DELETE' }); toast('Kategori dihapus.'); renderView(); }
+                catch (err) { toast(err.message, false); }
+            });
+            el.querySelectorAll('[data-del-prod]').forEach((b) => b.onclick = async () => {
+                try { await api(`/products/${b.dataset.delProd}`, { method: 'DELETE' }); toast('Produk dihapus.'); renderView(); }
+                catch (err) { toast(err.message, false); }
+            });
+            el.querySelectorAll('[data-approve-price]').forEach((b) => b.onclick = async () => {
+                try { await api(`/product-prices/${b.dataset.approvePrice}/approve`, { method: 'POST' }); toast('Harga jual disetujui.'); renderView(); }
+                catch (err) { toast(err.message, false); }
+            });
         },
 
         async purchasing(el) {
-            const pos = await api('/purchase-orders');
+            const [pos, sups, locs, prods] = await Promise.all([
+                api('/purchase-orders'),
+                api('/suppliers'),
+                api('/locations'),
+                api('/products'),
+            ]);
+            const supOpts = sups.suppliers.data.map((s) => `<option value="${esc(s.id)}">${esc(s.name)}</option>`).join('');
+            const locOpts = locs.locations.map((l) => `<option value="${esc(l.id)}">${esc(l.name)}</option>`).join('');
+            const prodOpts = prods.data.map((p) => `<option value="${esc(p.id)}">${esc(p.sku)} — ${esc(p.name)}</option>`).join('');
+            const openItems = pos.data
+                .filter((po) => ['ordered', 'partial'].includes(po.status))
+                .flatMap((po) => (po.items || [])
+                    .filter((it) => it.qty_received < it.qty_ordered)
+                    .map((it) => `<option value="${esc(it.id)}">${esc(po.po_number)} — ${esc(it.product?.name)} (Sisa: ${it.qty_ordered - it.qty_received})</option>`));
+
             el.innerHTML = `
+                <div class="grid-2">
+                    ${can('purchasing.create') ? `
+                    <div class="card">
+                        <h3>Buat Purchase Order (PO) Baru</h3>
+                        <form id="form-po">
+                            <div class="form-row">
+                                <div><label>Pemasok</label><select name="supplier_id" required>${supOpts}</select></div>
+                                <div><label>Lokasi Tujuan</label><select name="location_id" required>${locOpts}</select></div>
+                                <div><label>Tanggal Order</label><input name="order_date" type="date" value="${today()}" required></div>
+                            </div>
+                            <div class="form-row">
+                                <div><label>Produk</label><select name="product_id" required>${prodOpts}</select></div>
+                                <div><label>Qty Pesan</label><input name="qty_ordered" type="number" min="1" value="10" required></div>
+                                <div><label>Harga Beli / Unit</label><input name="unit_cost" type="number" step="0.01" min="0" required></div>
+                            </div>
+                            <button class="btn btn-primary btn-sm" type="submit">Buat PO</button>
+                        </form>
+                    </div>` : ''}
+
+                    ${can('inventory.receive') ? `
+                    <div class="card">
+                        <h3>Catat Penerimaan Barang (GRN)</h3>
+                        ${openItems.length ? `
+                        <form id="form-grn">
+                            <label>Item PO</label>
+                            <select name="purchase_order_item_id" required>${openItems.join('')}</select>
+                            <div class="form-row">
+                                <div><label>Qty Diterima</label><input name="qty_received" type="number" min="1" required></div>
+                                <div><label>Tanggal Kirim</label><input name="delivery_date" type="date" value="${today()}" required></div>
+                            </div>
+                            <label>Catatan</label>
+                            <input name="notes" placeholder="Opsional">
+                            <button class="btn btn-navy btn-sm" type="submit">Terima Barang</button>
+                        </form>` : '<p class="muted">Tidak ada PO berstatus ordered/partial yang menunggu penerimaan.</p>'}
+                    </div>` : ''}
+                </div>
+
                 <div class="card">
                     <h3>Daftar Purchase Order (PO)</h3>
                     ${tableHtml(['No. PO', 'Tanggal', 'Pemasok', 'Lokasi', 'Total', 'Status', 'Aksi'], pos.data.map((po) => `
@@ -301,6 +521,49 @@
                     `))}
                 </div>
             `;
+
+            const formPo = document.getElementById('form-po');
+            if (formPo) formPo.onsubmit = async (e) => {
+                e.preventDefault();
+                const fd = new FormData(formPo);
+                try {
+                    await api('/purchase-orders', {
+                        method: 'POST',
+                        body: JSON.stringify({
+                            supplier_id: Number(fd.get('supplier_id')),
+                            location_id: Number(fd.get('location_id')),
+                            order_date: fd.get('order_date'),
+                            items: [{
+                                product_id: Number(fd.get('product_id')),
+                                qty_ordered: Number(fd.get('qty_ordered')),
+                                unit_cost: Number(fd.get('unit_cost')),
+                            }],
+                        }),
+                    });
+                    toast('PO berhasil dibuat.');
+                    renderView();
+                } catch (err) { toast(err.message, false); }
+            };
+
+            const formGrn = document.getElementById('form-grn');
+            if (formGrn) formGrn.onsubmit = async (e) => {
+                e.preventDefault();
+                const fd = new FormData(formGrn);
+                try {
+                    await api('/goods-receipts', {
+                        method: 'POST',
+                        body: JSON.stringify({
+                            purchase_order_item_id: Number(fd.get('purchase_order_item_id')),
+                            qty_received: Number(fd.get('qty_received')),
+                            delivery_date: fd.get('delivery_date'),
+                            notes: fd.get('notes') || null,
+                        }),
+                    });
+                    toast('Penerimaan barang berhasil dicatat & stok diperbarui.');
+                    renderView();
+                } catch (err) { toast(err.message, false); }
+            };
+
             el.querySelectorAll('[data-approve-po]').forEach((btn) => {
                 btn.onclick = async () => {
                     try {
@@ -313,14 +576,45 @@
         },
 
         async inventory(el) {
-            const [stocks, moves] = await Promise.all([api('/stocks'), api('/stock-movements')]);
+            const [stocks, moves, locs, prods] = await Promise.all([
+                api('/stocks'),
+                api('/stock-movements'),
+                api('/locations'),
+                api('/products'),
+            ]);
+            const locOpts = locs.locations.map((l) => `<option value="${esc(l.id)}">${esc(l.name)}</option>`).join('');
+            const prodOpts = prods.data.map((p) => `<option value="${esc(p.id)}">${esc(p.sku)} — ${esc(p.name)}</option>`).join('');
+
             el.innerHTML = `
+                ${can('inventory.adjust') ? `
+                <div class="card">
+                    <h3>Penyesuaian Stok / Retur</h3>
+                    <form id="form-adjust">
+                        <div class="form-row">
+                            <div><label>Lokasi</label><select name="location_id" required>${locOpts}</select></div>
+                            <div><label>Produk</label><select name="product_id" required>${prodOpts}</select></div>
+                            <div><label>Tipe</label><select name="type"><option value="adjustment">adjustment</option><option value="return">return</option></select></div>
+                            <div><label>Qty (+/-)</label><input name="qty_delta" type="number" required placeholder="Contoh: 10 atau -2"></div>
+                            <div><label>No. Referensi</label><input name="reference_no" placeholder="OPNAME-001" required></div>
+                            <div><label>Catatan</label><input name="notes" placeholder="Alasan penyesuaian" required></div>
+                        </div>
+                        <button class="btn btn-primary btn-sm" type="submit">Simpan Penyesuaian</button>
+                    </form>
+                </div>` : ''}
+
                 <div class="card">
                     <h3>Saldo Stok Terkini</h3>
                     ${tableHtml(['SKU', 'Produk', 'Lokasi', 'Stok', 'Min. Stok', 'Status'], stocks.data.map((s) => `
                         <tr>
                             <td>${esc(s.product?.sku)}</td><td>${esc(s.product?.name)}</td><td>${esc(s.location?.name)}</td>
-                            <td>${esc(s.quantity)}</td><td>${esc(s.min_stock)}</td>
+                            <td>${esc(s.quantity)}</td>
+                            <td>
+                                ${can('inventory.adjust') ? `
+                                <form class="inline-form" data-min-stock="${esc(s.id)}">
+                                    <input type="number" name="min_stock" min="0" value="${esc(s.min_stock)}">
+                                    <button class="btn btn-outline btn-sm" type="submit">Simpan</button>
+                                </form>` : esc(s.min_stock)}
+                            </td>
                             <td><span class="badge ${s.availability_status === 'Aman' ? 'badge-ok' : 'badge-warn'}">${esc(s.availability_status)}</span></td>
                         </tr>
                     `))}
@@ -335,11 +629,71 @@
                     `))}
                 </div>
             `;
+
+            const formAdj = document.getElementById('form-adjust');
+            if (formAdj) formAdj.onsubmit = async (e) => {
+                e.preventDefault();
+                const fd = new FormData(formAdj);
+                try {
+                    await api('/stocks/adjust', {
+                        method: 'POST',
+                        body: JSON.stringify({
+                            location_id: Number(fd.get('location_id')),
+                            product_id: Number(fd.get('product_id')),
+                            type: fd.get('type'),
+                            qty_delta: Number(fd.get('qty_delta')),
+                            reference_no: fd.get('reference_no'),
+                            notes: fd.get('notes'),
+                        }),
+                    });
+                    toast('Stok berhasil disesuaikan.');
+                    renderView();
+                } catch (err) { toast(err.message, false); }
+            };
+
+            el.querySelectorAll('[data-min-stock]').forEach((f) => f.onsubmit = async (e) => {
+                e.preventDefault();
+                const fd = new FormData(f);
+                try {
+                    await api(`/stocks/${f.dataset.minStock}/min-stock`, {
+                        method: 'PUT',
+                        body: JSON.stringify({ min_stock: Number(fd.get('min_stock')) }),
+                    });
+                    toast('Batas min_stock diperbarui.');
+                    renderView();
+                } catch (err) { toast(err.message, false); }
+            });
         },
 
         async sales(el) {
-            const [orders, invoices] = await Promise.all([api('/sales-orders'), api('/invoices')]);
+            const [orders, invoices, custs, locs, prods] = await Promise.all([
+                api('/sales-orders'),
+                api('/invoices'),
+                can('crm.view') ? api('/customers') : Promise.resolve({ customers: { data: [] } }),
+                api('/locations'),
+                api('/products'),
+            ]);
+            const custOpts = custs.customers.data.map((c) => `<option value="${esc(c.id)}">${esc(c.name)} (${esc(c.customer_type)})</option>`).join('');
+            const locOpts = locs.locations.map((l) => `<option value="${esc(l.id)}">${esc(l.name)}</option>`).join('');
+            const prodOpts = prods.data.map((p) => `<option value="${esc(p.id)}">${esc(p.sku)} — ${esc(p.name)}</option>`).join('');
+
             el.innerHTML = `
+                ${can('sales.create') ? `
+                <div class="card">
+                    <h3>Transaksi Kasir Baru</h3>
+                    <form id="form-sale">
+                        <div class="form-row">
+                            <div><label>Pelanggan</label><select name="customer_id" required>${custOpts}</select></div>
+                            <div><label>Lokasi</label><select name="location_id" required>${locOpts}</select></div>
+                            <div><label>Produk</label><select name="product_id" required>${prodOpts}</select></div>
+                            <div><label>Qty</label><input name="qty" type="number" min="1" value="1" required></div>
+                            <div><label>Diskon %</label><input name="discount_percent" type="number" step="0.01" min="0" max="100" value="0"></div>
+                            <div><label>Pajak (Rp)</label><input name="tax_amount" type="number" step="0.01" min="0" value="0"></div>
+                        </div>
+                        <button class="btn btn-primary btn-sm" type="submit">Simpan Transaksi & Terbitkan Invoice</button>
+                    </form>
+                </div>` : ''}
+
                 <div class="card">
                     <h3>Transaksi Penjualan (Sales Orders)</h3>
                     ${tableHtml(['No. Order', 'Tanggal', 'Pelanggan', 'Kasir', 'Total', 'Status Invoice'], orders.data.map((o) => `
@@ -351,33 +705,129 @@
                         </tr>
                     `))}
                 </div>
+
                 <div class="card">
-                    <h3>Daftar Invoice</h3>
-                    ${tableHtml(['No. Invoice', 'Pelanggan', 'Subtotal', 'Pajak', 'Total', 'Status'], invoices.data.map((i) => `
+                    <h3>Daftar Invoice & Pembayaran</h3>
+                    ${tableHtml(['No. Invoice', 'Pelanggan', 'Total', 'Status', 'Catat Pembayaran'], invoices.data.map((i) => `
                         <tr>
                             <td>${esc(i.invoice_number)}</td><td>${esc(i.customer?.name || '-')}</td>
-                            <td>${esc(rp(i.subtotal))}</td><td>${esc(rp(i.tax_amount))}</td><td>${esc(rp(i.total_amount))}</td>
+                            <td>${esc(rp(i.total_amount))}</td>
                             <td><span class="badge ${i.payment_status === 'paid' ? 'badge-ok' : 'badge-warn'}">${esc(i.payment_status)}</span></td>
+                            <td>
+                                ${(i.payment_status === 'unpaid' && can('invoices.create')) ? `
+                                <form class="inline-form" data-pay-inv="${esc(i.id)}">
+                                    <select name="payment_method"><option value="cash">cash</option><option value="qris">qris</option><option value="transfer">transfer</option><option value="debit">debit</option></select>
+                                    <input type="number" name="amount_paid" step="0.01" min="0.01" value="${esc(i.total_amount)}" required>
+                                    <button class="btn btn-navy btn-sm" type="submit">Bayar</button>
+                                </form>` : 'Lunas'}
+                            </td>
                         </tr>
                     `))}
                 </div>
             `;
+
+            const formSale = document.getElementById('form-sale');
+            if (formSale) formSale.onsubmit = async (e) => {
+                e.preventDefault();
+                const fd = new FormData(formSale);
+                try {
+                    await api('/sales-orders', {
+                        method: 'POST',
+                        body: JSON.stringify({
+                            customer_id: Number(fd.get('customer_id')),
+                            location_id: Number(fd.get('location_id')),
+                            tax_amount: Number(fd.get('tax_amount') || 0),
+                            items: [{
+                                product_id: Number(fd.get('product_id')),
+                                qty: Number(fd.get('qty')),
+                                discount_percent: Number(fd.get('discount_percent') || 0),
+                            }],
+                        }),
+                    });
+                    toast('Transaksi berhasil disimpan & invoice diterbitkan.');
+                    renderView();
+                } catch (err) { toast(err.message, false); }
+            };
+
+            el.querySelectorAll('[data-pay-inv]').forEach((f) => f.onsubmit = async (e) => {
+                e.preventDefault();
+                const fd = new FormData(f);
+                try {
+                    const res = await api(`/invoices/${f.dataset.payInv}/payments`, {
+                        method: 'POST',
+                        body: JSON.stringify({
+                            payment_method: fd.get('payment_method'),
+                            amount_paid: Number(fd.get('amount_paid')),
+                        }),
+                    });
+                    const chg = Number(res.payment?.change_amount || 0);
+                    toast('Pembayaran berhasil.' + (chg > 0 ? ` Kembalian: ${rp(chg)}` : ''));
+                    renderView();
+                } catch (err) { toast(err.message, false); }
+            });
         },
 
         async crm(el) {
-            const reviews = await api('/product-reviews');
+            const [reviews, orders] = await Promise.all([
+                api('/product-reviews'),
+                can('sales.view') ? api('/sales-orders') : Promise.resolve({ data: [] }),
+            ]);
+            const soItems = orders.data.flatMap((o) => (o.items || []).map((it) =>
+                `<option value="${esc(it.id)}">${esc(o.order_number)} — ${esc(o.customer?.name)} — ${esc(it.product?.name)}</option>`
+            ));
+
             el.innerHTML = `
+                ${can('crm.manage') ? `
+                <div class="card">
+                    <h3>Catat Ulasan / Keluhan Produk</h3>
+                    ${soItems.length ? `
+                    <form id="form-review">
+                        <div class="form-row">
+                            <div><label>Item Pembelian</label><select name="sales_order_item_id" required>${soItems.join('')}</select></div>
+                            <div><label>Rating (1–5)</label><select name="rating"><option value="5">5</option><option value="4">4</option><option value="3">3</option><option value="2">2</option><option value="1">1</option></select></div>
+                            <div><label>Kategori</label><select name="feedback_category"><option value="kualitas">kualitas</option><option value="harga">harga</option><option value="kemasan">kemasan</option><option value="pelayanan">pelayanan</option></select></div>
+                            <div><label>Ulasan / Tindak Lanjut</label><input name="review_text" placeholder="Opsional"></div>
+                        </div>
+                        <button class="btn btn-primary btn-sm" type="submit">Simpan Ulasan</button>
+                    </form>` : '<p class="muted">Belum ada transaksi penjualan untuk diulas.</p>'}
+                </div>` : ''}
+
                 <div class="card">
                     <h3>Ulasan & Umpan Balik Produk</h3>
-                    ${tableHtml(['Produk', 'Pelanggan', 'Rating', 'Kategori', 'Ulasan', 'Status'], reviews.data.map((r) => `
+                    ${tableHtml(['Produk', 'Pelanggan', 'Rating', 'Kategori', 'Ulasan', 'Status', 'Aksi'], reviews.data.map((r) => `
                         <tr>
                             <td>${esc(r.product?.name || '-')}</td><td>${esc(r.customer?.name || '-')}</td>
                             <td>${esc(r.rating)}/5</td><td>${esc(r.feedback_category)}</td><td>${esc(r.review_text || '-')}</td>
                             <td><span class="badge ${r.is_visible ? 'badge-ok' : 'badge-err'}">${r.is_visible ? 'Tampil' : 'Disembunyikan'}</span></td>
+                            <td>${can('crm.manage') ? `<button class="btn btn-outline btn-sm" data-toggle-rev="${esc(r.id)}">${r.is_visible ? 'Sembunyikan' : 'Tampilkan'}</button>` : '-'}</td>
                         </tr>
                     `))}
                 </div>
             `;
+
+            const formRev = document.getElementById('form-review');
+            if (formRev) formRev.onsubmit = async (e) => {
+                e.preventDefault();
+                const fd = new FormData(formRev);
+                try {
+                    await api('/product-reviews', {
+                        method: 'POST',
+                        body: JSON.stringify({
+                            sales_order_item_id: Number(fd.get('sales_order_item_id')),
+                            rating: Number(fd.get('rating')),
+                            feedback_category: fd.get('feedback_category'),
+                            review_text: fd.get('review_text') || null,
+                        }),
+                    });
+                    toast('Ulasan produk berhasil disimpan.');
+                    renderView();
+                } catch (err) { toast(err.message, false); }
+            };
+
+            el.querySelectorAll('[data-toggle-rev]').forEach((b) => b.onclick = async () => {
+                try { await api(`/product-reviews/${b.dataset.toggleRev}/visibility`, { method: 'PATCH' }); toast('Visibilitas ulasan diperbarui.'); renderView(); }
+                catch (err) { toast(err.message, false); }
+            });
         },
 
         async reports(el) {
@@ -411,18 +861,69 @@
         },
 
         async users(el) {
-            const [usersData, logsData] = await Promise.all([api('/users'), api('/activity-logs')]);
+            const [usersData, rolesData, locsData, logsData] = await Promise.all([
+                api('/users'),
+                can('roles.view') ? api('/roles') : Promise.resolve({ roles: [], permissions: [] }),
+                api('/locations'),
+                api('/activity-logs'),
+            ]);
+            const roleOpts = rolesData.roles.map((r) => `<option value="${esc(r.id)}">${esc(r.name)}</option>`).join('');
+            const locOpts = `<option value="">- Tanpa Lokasi -</option>` + locsData.locations.map((l) => `<option value="${esc(l.id)}">${esc(l.name)}</option>`).join('');
+
             el.innerHTML = `
+                ${can('users.create') ? `
+                <div class="card">
+                    <h3>Tambah User Baru</h3>
+                    <form id="form-user">
+                        <div class="form-row">
+                            <div><label>Nama</label><input name="name" required></div>
+                            <div><label>Email</label><input name="email" type="email" required></div>
+                            <div><label>Password (min 8, huruf besar/kecil/angka)</label><input name="password" type="password" placeholder="Password123" required></div>
+                            <div><label>Role</label><select name="role_id" required>${roleOpts}</select></div>
+                            <div><label>Lokasi</label><select name="location_id">${locOpts}</select></div>
+                        </div>
+                        <button class="btn btn-primary btn-sm" type="submit">Buat User</button>
+                    </form>
+                </div>` : ''}
+
                 <div class="card">
                     <h3>Manajemen Pengguna</h3>
-                    ${tableHtml(['Nama', 'Email', 'Role', 'Lokasi', 'Status'], usersData.users.map((u) => `
+                    ${tableHtml(['Nama', 'Email', 'Role', 'Lokasi', 'Status', 'Aksi'], usersData.users.map((u) => `
                         <tr>
                             <td>${esc(u.name)}</td><td>${esc(u.email)}</td><td>${esc(u.role?.name || '-')}</td>
                             <td>${esc(u.location?.name || '-')}</td>
                             <td><span class="badge ${u.is_blocked ? 'badge-err' : 'badge-ok'}">${u.is_blocked ? 'Diblokir' : 'Aktif'}</span></td>
+                            <td>${(can('users.update') && u.id !== state.user.id)
+                                ? `<button class="btn ${u.is_blocked ? 'btn-navy' : 'btn-danger'} btn-sm" data-block-user="${esc(u.id)}" data-block-val="${u.is_blocked ? '0' : '1'}">${u.is_blocked ? 'Aktifkan' : 'Blokir'}</button>`
+                                : '-'}</td>
                         </tr>
                     `))}
                 </div>
+
+                ${can('roles.manage') ? `
+                <div class="card">
+                    <h3>Manajemen Role & Permissions</h3>
+                    ${rolesData.roles.map((r) => {
+                        const isLocked = r.name === 'admin_sistem';
+                        const activeIds = new Set((r.permissions || []).map((p) => p.id));
+                        return `
+                        <form class="role-box" data-role-form="${esc(r.id)}">
+                            <div class="role-box-head">
+                                <div><strong>${esc(r.name)}</strong> <span class="muted">— ${esc(r.description || '')}</span></div>
+                                ${isLocked ? '<span class="badge badge-ok">Full Access (Terkunci)</span>' : '<button class="btn btn-primary btn-sm" type="submit">Simpan Izin</button>'}
+                            </div>
+                            <div class="perm-grid">
+                                ${rolesData.permissions.map((p) => `
+                                    <label class="perm-item">
+                                        <input type="checkbox" name="permission_ids" value="${esc(p.id)}" ${activeIds.has(p.id) ? 'checked' : ''} ${isLocked ? 'disabled' : ''}>
+                                        <span>${esc(p.name)}</span>
+                                    </label>
+                                `).join('')}
+                            </div>
+                        </form>`;
+                    }).join('')}
+                </div>` : ''}
+
                 <div class="card">
                     <h3>Audit Trail (Activity Logs)</h3>
                     ${tableHtml(['Waktu', 'User', 'Modul', 'Aksi', 'Deskripsi'], logsData.data.map((l) => `
@@ -433,6 +934,49 @@
                     `))}
                 </div>
             `;
+
+            const formUser = document.getElementById('form-user');
+            if (formUser) formUser.onsubmit = async (e) => {
+                e.preventDefault();
+                const fd = new FormData(formUser);
+                const payload = {
+                    name: fd.get('name'),
+                    email: fd.get('email'),
+                    password: fd.get('password'),
+                    role_id: Number(fd.get('role_id')),
+                    location_id: fd.get('location_id') ? Number(fd.get('location_id')) : null,
+                };
+                try {
+                    await api('/users', { method: 'POST', body: JSON.stringify(payload) });
+                    toast('User berhasil dibuat.');
+                    renderView();
+                } catch (err) { toast(err.message, false); }
+            };
+
+            el.querySelectorAll('[data-block-user]').forEach((b) => b.onclick = async () => {
+                const isBlocked = b.dataset.blockVal === '1';
+                try {
+                    await api(`/users/${b.dataset.blockUser}`, {
+                        method: 'PUT',
+                        body: JSON.stringify({ is_blocked: isBlocked }),
+                    });
+                    toast(isBlocked ? 'User berhasil diblokir.' : 'User berhasil diaktifkan.');
+                    renderView();
+                } catch (err) { toast(err.message, false); }
+            });
+
+            el.querySelectorAll('[data-role-form]').forEach((f) => f.onsubmit = async (e) => {
+                e.preventDefault();
+                const ids = [...f.querySelectorAll('input[name="permission_ids"]:checked')].map((i) => Number(i.value));
+                try {
+                    await api(`/roles/${f.dataset.roleForm}/permissions`, {
+                        method: 'PUT',
+                        body: JSON.stringify({ permission_ids: ids }),
+                    });
+                    toast('Permissions role berhasil diperbarui.');
+                    renderView();
+                } catch (err) { toast(err.message, false); }
+            });
         },
     };
 
