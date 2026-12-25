@@ -5,11 +5,13 @@ use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\CategoryController;
 use App\Http\Controllers\Api\CustomerController;
 use App\Http\Controllers\Api\InventoryController;
+use App\Http\Controllers\Api\InvoiceController;
 use App\Http\Controllers\Api\LocationController;
 use App\Http\Controllers\Api\ProductController;
 use App\Http\Controllers\Api\ProductPriceController;
 use App\Http\Controllers\Api\PurchaseOrderController;
 use App\Http\Controllers\Api\RoleController;
+use App\Http\Controllers\Api\SalesController;
 use App\Http\Controllers\Api\SupplierController;
 use App\Http\Controllers\Api\UserController;
 use Illuminate\Support\Facades\Route;
@@ -78,4 +80,13 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::put('/stocks/{stock}/min-stock', [InventoryController::class, 'updateMinStock'])->middleware('permission:inventory.adjust');
     Route::get('/stock-movements', [InventoryController::class, 'movements'])->middleware('permission:inventory.view');
     Route::post('/stocks/adjust', [InventoryController::class, 'adjust'])->middleware('permission:inventory.adjust');
+
+    // Sales & Invoices
+    Route::get('/sales-orders', [SalesController::class, 'index'])->middleware('permission:sales.view');
+    Route::post('/sales-orders', [SalesController::class, 'store'])->middleware('permission:sales.create');
+    Route::get('/sales-orders/{salesOrder}', [SalesController::class, 'show'])->middleware('permission:sales.view');
+
+    Route::get('/invoices', [InvoiceController::class, 'index'])->middleware('permission:invoices.view');
+    Route::get('/invoices/{invoice}', [InvoiceController::class, 'show'])->middleware('permission:invoices.view');
+    Route::post('/invoices/{invoice}/payments', [InvoiceController::class, 'pay'])->middleware('permission:invoices.create');
 });
