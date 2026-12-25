@@ -83,93 +83,180 @@ Erp-Glory-Mart/
 └── compose.yaml                 # Docker Compose (app, mariadb, phpmyadmin)
 ```
 
-## Diagram UML (Arsitektur & RBAC)
+## Diagram UML & Arsitektur
+
+### 1. Arsitektur Berlapis (Layered Architecture)
+
+```mermaid
+flowchart TB
+    subgraph Client["Presentation Layer (Browser)"]
+        UI["Blade Shell + erp-app.js (SPA)"]
+        PRINT["invoices/print.blade.php"]
+    end
+
+    subgraph Edge["API & Security Layer (routes/api.php)"]
+        AUTH["Sanctum Token Auth + Rate Limit 5/menit"]
+        RBAC["Middleware: CheckPermission & SecurityHeaders"]
+    end
+
+    subgraph App["Application Layer (app/Http/)"]
+        REQ["10 FormRequest (Validasi Input)"]
+        CTRL["16 Thin API Controllers"]
+    end
+
+    subgraph Domain["Service Layer (app/Services/)"]
+        PUR["PurchasingService"]
+        SAL["SalesService"]
+        INV["InventoryService"]
+        EXP["ReportExportService"]
+    end
+
+    subgraph Data["Data Layer"]
+        ORM["22 Eloquent Models + DB::transaction()"]
+        DB[("MariaDB 11.4 (24 Tabel Inti)")]
+    end
+
+    UI -->|"REST API (Bearer Token)"| AUTH
+    AUTH --> RBAC --> REQ --> CTRL
+    CTRL --> PUR & SAL & INV & EXP
+    PUR & SAL --> INV
+    PUR & SAL & INV --> ORM --> DB
+    EXP -->|"StreamedResponse CSV"| UI
+    EXP -->|"Render HTML Siap Cetak"| PRINT
+
+    classDef ui fill:#e0f2fe,stroke:#0369a1,color:#0c4a6e,stroke-width:1px
+    classDef sec fill:#fef3c7,stroke:#d97706,color:#78350f,stroke-width:1px
+    classDef svc fill:#dcfce7,stroke:#15803d,color:#14532d,stroke-width:1px
+    classDef db fill:#f1f5f9,stroke:#334155,color:#0f172a,stroke-width:1px
+
+    class UI,PRINT ui
+    class AUTH,RBAC sec
+    class PUR,SAL,INV,EXP svc
+    class ORM,DB db
+```
+
+### 2. Class Diagram (Core Services & RBAC)
 
 ```mermaid
 classDiagram
-    direction LR
+    direction TB
 
-    class CheckPermission {
-        <<Middleware>>
-        +handle(request, next, permission)
-    }
-
-    class AuthController {
-        +login(LoginRequest)
-        +me(Request)
-        +logout(Request)
-    }
-    class ProductController {
-        +index(Request)
-        +store(StoreProductRequest)
-        +update(UpdateProductRequest, Product)
-    }
-    class ProductPriceController {
-        +store(StoreProductPriceRequest)
-        +approve(ProductPrice)
-    }
-    class PurchaseOrderController {
-        +store(StorePurchaseOrderRequest)
-        +approve(PurchaseOrder)
-        +receive(ReceiveGoodsRequest)
-    }
-    class InventoryController {
-        +stocks(Request)
-        +adjust(AdjustStockRequest, InventoryService)
-    }
-    class SalesController {
-        +store(StoreSalesOrderRequest)
-    }
-    class InvoiceController {
-        +pay(StorePaymentRequest, Invoice)
-        +print(Invoice, ReportExportService)
-    }
-    class ReportController {
-        +dashboard(Request)
-        +export(Request, string, ReportExportService)
+    namespace Auth_RBAC {
+        class User {
+            +int id
+            +string email
+            +bool is_blocked
+        }
+        class Role {
+            +int id
+            +string name
+        }
+        class Permission {
+            +string module
+            +string action
+            +string name
+        }
+        class CheckPermission {
+            <<Middleware>>
+            +handle(request, next, permission)
+        }
     }
 
-    class PurchasingService {
-        -InventoryService inventoryService
-        +createPurchaseOrder(user, data) PurchaseOrder
-        +approvePurchaseOrder(user, po) PurchaseOrder
-        +receiveGoods(user, data) GoodsReceipt
-    }
-    class SalesService {
-        -InventoryService inventoryService
-        +createSale(user, data) SalesOrder
-        +recordPayment(user, invoice, data) Payment
-    }
-    class InventoryService {
-        +adjustStock(locationId, productId, qtyDelta, type, ref, notes) Stock
-    }
-    class ReportExportService {
-        +streamCsv(filename, headers, rows) StreamedResponse
-        +renderInvoicePrint(invoice) View
+    namespace Core_Services {
+        class PurchasingService {
+            -InventoryService inventoryService
+            +createPurchaseOrder(user, data) PurchaseOrder
+            +approvePurchaseOrder(user, po) PurchaseOrder
+            +receiveGoods(user, data) GoodsReceipt
+        }
+        class SalesService {
+            -InventoryService inventoryService
+            +createSale(user, data) SalesOrder
+            +recordPayment(user, invoice, data) Payment
+        }
+        class InventoryService {
+            +adjustStock(locationId, productId, qtyDelta, type, ref, notes) Stock
+        }
+        class ReportExportService {
+            +streamCsv(filename, headers, rows) StreamedResponse
+            +renderInvoicePrint(invoice) View
+        }
     }
 
-    CheckPermission ..> User : checks role permissions
+    namespace Core_Entities {
+        class PurchaseOrder {
+            +string po_number
+            +string status
+            +decimal total_amount
+        }
+        class GoodsReceipt {
+            +int qty_received
+            +date delivery_date
+        }
+        class SalesOrder {
+            +string order_number
+            +decimal total_amount
+        }
+        class Invoice {
+            +string invoice_number
+            +string payment_status
+        }
+        class Stock {
+            +int quantity
+            +int min_stock
+        }
+    }
+
     User "*" --> "1" Role
     Role "*" --> "*" Permission
-
-    PurchaseOrderController --> PurchasingService
-    SalesController --> SalesService
-    InvoiceController --> SalesService
-    InvoiceController --> ReportExportService
-    InventoryController --> InventoryService
-    ReportController --> ReportExportService
+    CheckPermission ..> Role : verify permission
 
     PurchasingService --> InventoryService
     SalesService --> InventoryService
+
+    PurchasingService ..> PurchaseOrder : manage
+    PurchasingService ..> GoodsReceipt : create
+    SalesService ..> SalesOrder : create
+    SalesService ..> Invoice : generate
+    InventoryService ..> Stock : update
+    ReportExportService ..> Invoice : print view
+    SalesOrder "1" --> "1" Invoice
 ```
+
+### 3. Peta Akses RBAC (5 Role — Least Privilege)
 
 ```mermaid
 flowchart LR
-    A["admin_sistem"] --> M1["Users, Roles & Activity Logs"]
-    B["pemilik_manajer"] --> M2["Master Data, Approve PO & Harga, Dashboard & 6 Laporan + CSV"]
-    C["petugas_pembelian"] --> M3["Master Produk/Supplier, Ajukan Harga, Buat PO"]
-    D["petugas_gudang"] --> M4["Terima Barang (GRN), Saldo Stok, Opname/Retur"]
-    E["kasir"] --> M5["POS Penjualan, Invoice, Split Payment, Cetak Struk, CRM/Review"]
+    subgraph Roles["Role Pengguna"]
+        R1["admin_sistem"]
+        R2["pemilik_manajer"]
+        R3["petugas_pembelian"]
+        R4["petugas_gudang"]
+        R5["kasir"]
+    end
+
+    subgraph Modules["Modul WebERP"]
+        M1["Users, Roles & Audit Log"]
+        M2["Master Data (Produk, Supplier, Harga)"]
+        M3["Approve PO & Harga Jual"]
+        M4["Dashboard, 6 Laporan & Export CSV"]
+        M5["Purchasing (Buat PO)"]
+        M6["Inventory (GRN, Stok & Opname)"]
+        M7["POS, Invoice, Split Payment & Cetak"]
+        M8["CRM & Moderasi Review"]
+    end
+
+    R1 --> M1
+    R2 --> M2 & M3 & M4
+    R3 --> M2 & M5
+    R4 --> M6
+    R5 --> M7 & M8
+
+    classDef role fill:#0f172a,stroke:#0f172a,color:#f8fafc,stroke-width:1px
+    classDef mod fill:#fff7ed,stroke:#ea580c,color:#7c2d12,stroke-width:1px
+
+    class R1,R2,R3,R4,R5 role
+    class M1,M2,M3,M4,M5,M6,M7,M8 mod
 ```
 
 Lihat detail rencana dan cakupan modul pada [docs/ROADMAP.md](docs/ROADMAP.md).
