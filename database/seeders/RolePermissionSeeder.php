@@ -70,7 +70,7 @@ class RolePermissionSeeder extends Seeder
             ],
             'pemilik_manajer' => [
                 'description' => 'Melihat dashboard dan laporan penjualan, pembelian, serta persediaan.',
-                'permissions' => ['master.view', 'purchasing.view', 'inventory.view', 'sales.view', 'invoices.view', 'crm.view', 'reports.view'],
+                'permissions' => ['master.view', 'purchasing.view', 'purchasing.approve', 'inventory.view', 'sales.view', 'invoices.view', 'crm.view', 'reports.view'],
             ],
             'petugas_gudang' => [
                 'description' => 'Mencatat penerimaan dan pengeluaran barang, memantau stok, serta pembaruan persediaan.',

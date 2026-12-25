@@ -7,6 +7,7 @@ use App\Http\Controllers\Api\CustomerController;
 use App\Http\Controllers\Api\LocationController;
 use App\Http\Controllers\Api\ProductController;
 use App\Http\Controllers\Api\ProductPriceController;
+use App\Http\Controllers\Api\PurchaseOrderController;
 use App\Http\Controllers\Api\RoleController;
 use App\Http\Controllers\Api\SupplierController;
 use App\Http\Controllers\Api\UserController;
@@ -63,4 +64,11 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/product-prices', [ProductPriceController::class, 'index'])->middleware('permission:master.view');
     Route::post('/product-prices', [ProductPriceController::class, 'store'])->middleware('permission:master.manage');
     Route::post('/product-prices/{productPrice}/approve', [ProductPriceController::class, 'approve'])->middleware('permission:reports.view');
+
+    // Purchasing & SCM
+    Route::get('/purchase-orders', [PurchaseOrderController::class, 'index'])->middleware('permission:purchasing.view');
+    Route::post('/purchase-orders', [PurchaseOrderController::class, 'store'])->middleware('permission:purchasing.create');
+    Route::get('/purchase-orders/{purchaseOrder}', [PurchaseOrderController::class, 'show'])->middleware('permission:purchasing.view');
+    Route::post('/purchase-orders/{purchaseOrder}/approve', [PurchaseOrderController::class, 'approve'])->middleware('permission:purchasing.approve');
+    Route::post('/goods-receipts', [PurchaseOrderController::class, 'receive'])->middleware('permission:inventory.receive');
 });
