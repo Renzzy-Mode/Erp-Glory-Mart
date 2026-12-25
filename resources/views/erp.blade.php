@@ -203,7 +203,7 @@
         return data;
     }
 
-    const can = (perm) => state.user?.role?.name === 'admin_sistem' || state.permissions.has(perm);
+    const can = (perm) => state.permissions.has(perm);
 
     function logoutLocal() {
         state.token = '';

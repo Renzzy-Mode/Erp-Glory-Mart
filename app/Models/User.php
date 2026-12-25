@@ -54,10 +54,6 @@ class User extends Authenticatable
             return false;
         }
 
-        if ($this->role->name === 'admin_sistem') {
-            return true;
-        }
-
         return $this->role->permissions()->where('name', $permissionName)->exists();
     }
 }

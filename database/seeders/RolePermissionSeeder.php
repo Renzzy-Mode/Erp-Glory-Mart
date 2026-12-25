@@ -61,16 +61,16 @@ class RolePermissionSeeder extends Seeder
 
         $roles = [
             'admin_sistem' => [
-                'description' => 'Mengelola akun pengguna, data master, pengaturan sistem, serta memantau data.',
-                'permissions' => array_keys($permissionMap),
+                'description' => 'IT / System Administrator: mengelola akun pengguna, hak akses role, dan memantau audit log.',
+                'permissions' => ['users.view', 'users.create', 'users.update', 'users.delete', 'roles.view', 'roles.manage'],
             ],
             'kasir' => [
                 'description' => 'Mengakses fungsi penjualan, mencatat transaksi dan pembayaran, serta menghasilkan invoice.',
                 'permissions' => ['master.view', 'sales.view', 'sales.create', 'invoices.view', 'invoices.create', 'crm.view', 'crm.manage'],
             ],
             'pemilik_manajer' => [
-                'description' => 'Melihat dashboard dan laporan penjualan, pembelian, serta persediaan.',
-                'permissions' => ['master.view', 'purchasing.view', 'purchasing.approve', 'inventory.view', 'sales.view', 'invoices.view', 'crm.view', 'reports.view'],
+                'description' => 'Mengawasi dashboard dan laporan bisnis, mengelola master data, serta menyetujui PO dan harga jual.',
+                'permissions' => ['master.view', 'master.manage', 'purchasing.view', 'purchasing.approve', 'inventory.view', 'sales.view', 'invoices.view', 'crm.view', 'reports.view'],
             ],
             'petugas_gudang' => [
                 'description' => 'Mencatat penerimaan dan pengeluaran barang, memantau stok, serta pembaruan persediaan.',
@@ -78,7 +78,7 @@ class RolePermissionSeeder extends Seeder
             ],
             'petugas_pembelian' => [
                 'description' => 'Mengelola informasi pemasok, mencatat pembelian, dan memantau status penerimaan barang.',
-                'permissions' => ['master.view', 'purchasing.view', 'purchasing.create', 'inventory.view'],
+                'permissions' => ['master.view', 'master.manage', 'purchasing.view', 'purchasing.create', 'inventory.view'],
             ],
         ];
 

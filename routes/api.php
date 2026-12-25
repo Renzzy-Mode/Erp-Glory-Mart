@@ -38,7 +38,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/activity-logs', [ActivityLogController::class, 'index'])->middleware('permission:users.view');
 
     // Master Data
-    Route::get('/locations', [LocationController::class, 'index'])->middleware('permission:master.view');
+    Route::get('/locations', [LocationController::class, 'index']);
     Route::post('/locations', [LocationController::class, 'store'])->middleware('permission:master.manage');
     Route::put('/locations/{location}', [LocationController::class, 'update'])->middleware('permission:master.manage');
 

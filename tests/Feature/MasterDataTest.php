@@ -19,16 +19,22 @@ class MasterDataTest extends TestCase
         $this->seed(RolePermissionSeeder::class);
     }
 
-    public function test_admin_can_crud_master_data_and_approve_price(): void
+    public function test_manager_and_purchasing_can_crud_master_data_and_approve_price(): void
     {
+        $manager = User::where('email', 'manajer@glorymart.test')->first();
+        $purchasing = User::where('email', 'pembelian@glorymart.test')->first();
         $admin = User::where('email', 'admin@glorymart.test')->first();
 
-        $cat = $this->actingAs($admin, 'sanctum')
+        // System admin cannot manage business master data or approve prices
+        $this->actingAs($admin, 'sanctum')->getJson('/api/products')->assertForbidden();
+        $this->actingAs($admin, 'sanctum')->postJson('/api/categories', ['name' => 'Test'])->assertForbidden();
+
+        $cat = $this->actingAs($manager, 'sanctum')
             ->postJson('/api/categories', ['name' => 'Sembako', 'description' => 'Bahan pokok'])
             ->assertCreated()
             ->json('category');
 
-        $product = $this->actingAs($admin, 'sanctum')
+        $product = $this->actingAs($manager, 'sanctum')
             ->postJson('/api/products', [
                 'category_id' => $cat['id'],
                 'sku' => 'SKU-001',
@@ -40,7 +46,7 @@ class MasterDataTest extends TestCase
             ->assertCreated()
             ->json('product');
 
-        $supplier = $this->actingAs($admin, 'sanctum')
+        $supplier = $this->actingAs($purchasing, 'sanctum')
             ->postJson('/api/suppliers', [
                 'name' => 'PT Sumber Pangan',
                 'address' => 'Bekasi',
@@ -49,7 +55,7 @@ class MasterDataTest extends TestCase
             ->assertCreated()
             ->json('supplier');
 
-        $this->actingAs($admin, 'sanctum')
+        $this->actingAs($purchasing, 'sanctum')
             ->postJson("/api/suppliers/{$supplier['id']}/prices", [
                 'product_id' => $product['id'],
                 'purchase_price' => 65000,
@@ -58,7 +64,8 @@ class MasterDataTest extends TestCase
             ])
             ->assertCreated();
 
-        $customer = $this->actingAs($admin, 'sanctum')
+        $kasir = User::where('email', 'kasir@glorymart.test')->first();
+        $customer = $this->actingAs($kasir, 'sanctum')
             ->postJson('/api/customers', [
                 'name' => 'Budi Santoso',
                 'customer_type' => 'member',
@@ -67,14 +74,14 @@ class MasterDataTest extends TestCase
             ->assertCreated()
             ->json('customer');
 
-        $this->actingAs($admin, 'sanctum')
+        $this->actingAs($kasir, 'sanctum')
             ->postJson("/api/customers/{$customer['id']}/branches", [
                 'address' => 'Jl. Merdeka No. 1',
                 'phone_wa' => '081298765432',
             ])
             ->assertCreated();
 
-        $price = $this->actingAs($admin, 'sanctum')
+        $price = $this->actingAs($purchasing, 'sanctum')
             ->postJson('/api/product-prices', [
                 'product_id' => $product['id'],
                 'customer_type' => 'member',
@@ -85,10 +92,10 @@ class MasterDataTest extends TestCase
             ->assertCreated()
             ->json('product_price');
 
-        $this->actingAs($admin, 'sanctum')
+        $this->actingAs($manager, 'sanctum')
             ->postJson("/api/product-prices/{$price['id']}/approve")
             ->assertOk()
-            ->assertJsonPath('product_price.approved_by', $admin->id);
+            ->assertJsonPath('product_price.approved_by', $manager->id);
     }
 
     public function test_kasir_can_view_products_but_cannot_create_products(): void
