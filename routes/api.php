@@ -11,6 +11,7 @@ use App\Http\Controllers\Api\ProductController;
 use App\Http\Controllers\Api\ProductPriceController;
 use App\Http\Controllers\Api\ProductReviewController;
 use App\Http\Controllers\Api\PurchaseOrderController;
+use App\Http\Controllers\Api\ReportController;
 use App\Http\Controllers\Api\RoleController;
 use App\Http\Controllers\Api\SalesController;
 use App\Http\Controllers\Api\SupplierController;
@@ -95,4 +96,12 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/invoices', [InvoiceController::class, 'index'])->middleware('permission:invoices.view');
     Route::get('/invoices/{invoice}', [InvoiceController::class, 'show'])->middleware('permission:invoices.view');
     Route::post('/invoices/{invoice}/payments', [InvoiceController::class, 'pay'])->middleware('permission:invoices.create');
+
+    // Dashboard & 6 Laporan Resmi
+    Route::get('/dashboard', [ReportController::class, 'dashboard'])->middleware('permission:reports.view');
+    Route::get('/reports/stocks', [ReportController::class, 'stockReport'])->middleware('permission:reports.view');
+    Route::get('/reports/purchasing', [ReportController::class, 'purchasingReport'])->middleware('permission:reports.view');
+    Route::get('/reports/customers-prices', [ReportController::class, 'customerPriceReport'])->middleware('permission:reports.view');
+    Route::get('/reports/reviews', [ReportController::class, 'reviewReport'])->middleware('permission:reports.view');
+    Route::get('/reports/sales-margin', [ReportController::class, 'salesMarginReport'])->middleware('permission:reports.view');
 });
