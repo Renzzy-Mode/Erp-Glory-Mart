@@ -54,15 +54,7 @@ class AuthRbacTest extends TestCase
 
     public function test_permission_middleware_blocks_unauthorized_role(): void
     {
-        $kasirRole = Role::where('name', 'kasir')->first();
-
-        $kasir = User::create([
-            'name' => 'Kasir Test',
-            'email' => 'kasir@glorymart.test',
-            'password' => Hash::make('password'),
-            'role_id' => $kasirRole->id,
-            'is_blocked' => false,
-        ]);
+        $kasir = User::where('email', 'kasir@glorymart.test')->first();
 
         $this->actingAs($kasir, 'sanctum')
             ->getJson('/api/users')

@@ -97,17 +97,27 @@ class RolePermissionSeeder extends Seeder
             ['name' => 'Gudang Utama / Pusat', 'address' => 'GloryMart Pusat']
         );
 
-        $adminRole = Role::where('name', 'admin_sistem')->first();
+        $defaultUsers = [
+            ['role' => 'admin_sistem', 'name' => 'Admin Sistem', 'email' => 'admin@glorymart.test', 'password' => 'password'],
+            ['role' => 'kasir', 'name' => 'Kasir GloryMart', 'email' => 'kasir@glorymart.test', 'password' => 'Password123'],
+            ['role' => 'pemilik_manajer', 'name' => 'Pemilik / Manajer', 'email' => 'manajer@glorymart.test', 'password' => 'Password123'],
+            ['role' => 'petugas_gudang', 'name' => 'Petugas Gudang', 'email' => 'gudang@glorymart.test', 'password' => 'Password123'],
+            ['role' => 'petugas_pembelian', 'name' => 'Petugas Pembelian', 'email' => 'pembelian@glorymart.test', 'password' => 'Password123'],
+        ];
 
-        User::firstOrCreate(
-            ['email' => 'admin@glorymart.test'],
-            [
-                'name' => 'Admin Sistem',
-                'password' => Hash::make('password'),
-                'role_id' => $adminRole->id,
-                'location_id' => $location->id,
-                'is_blocked' => false,
-            ]
-        );
+        foreach ($defaultUsers as $u) {
+            $role = Role::where('name', $u['role'])->first();
+
+            User::firstOrCreate(
+                ['email' => $u['email']],
+                [
+                    'name' => $u['name'],
+                    'password' => Hash::make($u['password']),
+                    'role_id' => $role->id,
+                    'location_id' => $location->id,
+                    'is_blocked' => false,
+                ]
+            );
+        }
     }
 }
